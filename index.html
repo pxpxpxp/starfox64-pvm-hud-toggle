@@ -24,10 +24,10 @@
 <div class="buttons"><a class="button primary" href="Star_Fox_64_E01_PVM_240p_HUD_Toggle.bps" download>Download 240p BPS <span aria-hidden="true">↓</span></a><a class="button secondary" href="#showcase">Watch comparison <span aria-hidden="true">↘</span></a></div>
 <p class="micro">USA REV 1 &nbsp;/&nbsp; 8 MiB EXPANSION RAM &nbsp;/&nbsp; NO ROM INCLUDED</p>
 </div>
-<figure class="display">
-<div class="display-bar"><span><i></i> VISUAL FEED</span><span>01 / CORNERIA</span></div>
-<img src="assets/corneria-hudless.png" alt="The Arwing approaches Corneria with combat gauges hidden and its targeting reticle visible" width="640" height="480">
-<figcaption><span>EMULATOR CAPTURE</span><span>NATIVE 640×240p &nbsp;/&nbsp; 4:3 DISPLAY</span></figcaption>
+<figure class="display arwing-display">
+<div class="display-bar"><span><i></i> HANGAR FEED</span><span>01 / ARWING</span></div>
+<img src="assets/arwing-flight-card.svg" alt="Star Fox 64 Arwing illustration: swept white wings, blue G-diffusers and a pointed nose" width="720" height="540" fetchpriority="high">
+<figcaption><span>FLIGHT CARD · ILLUSTRATION</span><a href="#builds">Compare real captures ↘</a></figcaption>
 </figure>
 </section>
 <section id="showcase" class="section wrap">
@@ -57,7 +57,7 @@ Your browser can’t play this video. <a href="assets/Star_Fox_64_E01_PVM_HUD_To
 <figure><img src="assets/corneria-hq480i-experimental.png" alt="Experimental interlaced output with stretched clouds and most of the ship cropped at the lower edge" width="640" height="480" loading="lazy"><figcaption>HQ HUD TOGGLE / 640×480i · FRAMING BUG</figcaption></figure>
 </div>
 <p class="media-note">Same Corneria approach, shown at 4:3. The two 240p stills have their rows doubled for web display. The experimental 480i still is the emulator's output and shows the cropping instead of hiding it.</p>
-<details class="signal"><summary>Check the video register evidence</summary><ul><li>Stock: <code>VI_WIDTH 320</code>, <code>VI_STATUS 0x1300e</code> (progressive).</li><li>PVM HUD toggle: <code>VI_WIDTH 640</code>, <code>VI_STATUS 0x1300e</code> (progressive). The hero PNG is the exact emulated frame 5920 with each row repeated twice.</li><li>HQ HUD toggle: <code>VI_WIDTH 640</code>, <code>VI_STATUS 0x1304e</code> (interlace flag set).</li></ul><p><a href="source/hq-runtime-verification.json">Capture and patch evidence</a>. Software emulation only; no physical MiSTer/PVM validation.</p></details>
+<details class="signal"><summary>Check the video register evidence</summary><ul><li>Stock: <code>VI_WIDTH 320</code>, <code>VI_STATUS 0x1300e</code> (progressive).</li><li>PVM HUD toggle: <code>VI_WIDTH 640</code>, <code>VI_STATUS 0x1300e</code> (progressive). The PVM comparison PNG is the exact emulated frame 5920 with each row repeated twice.</li><li>HQ HUD toggle: <code>VI_WIDTH 640</code>, <code>VI_STATUS 0x1304e</code> (interlace flag set).</li></ul><p><a href="source/hq-runtime-verification.json">Capture and patch evidence</a>. Software emulation only; no physical MiSTer/PVM validation.</p></details>
 </section>
 <section id="features" class="section wrap">
 <p class="kicker">03 / CHANGE LOG</p><h2>What changes in flight</h2>

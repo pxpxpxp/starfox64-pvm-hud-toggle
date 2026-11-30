@@ -21,7 +21,7 @@ The original presents a 320×240 gameplay sample grid. E01 PVM doubles the horiz
 ## Evidence and scope
 The exact BPS applied to the verified USA Rev 1 source; the source, target and patch CRCs and patched CIC6102 header checksum passed. Gameplay evidence is silent software capture from Mupen64Plus with Angrylion and cxd4, using a disposable save directory. This is not physical MiSTer, N64 or PVM verification, and does not establish hardware timing, surround/audio, rumble, or full campaign/multiplayer coverage.
 
-The 240p hero PNG was checked pixel-for-pixel against progressive frame 5920 after nearest-neighbor row doubling. Its 640×480 file size is for 4:3 presentation, not native timing. The HQ build is genuinely 480i, not 480p. Its legacy layouts and effects may still crop or stretch. See [HQ evidence](source/hq-runtime-verification.json).
+The 240p comparison PNG was checked pixel-for-pixel against progressive frame 5920 after nearest-neighbor row doubling. Its 640×480 file size is for 4:3 presentation, not native timing. The Arwing art in the header is a separate illustration. The HQ build is genuinely 480i, not 480p. Its legacy layouts and effects may still crop or stretch. See [HQ evidence](source/hq-runtime-verification.json).
 
 Run `python3 source/verify-pvm.py /path/to/your-clean.z64` to verify the 240p patch or append `--hq` for 480i, without saving a ROM.
 

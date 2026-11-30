@@ -30,3 +30,9 @@ footer{display:flex;justify-content:space-between;align-items:start;gap:1.2rem;p
 .comparison-stills figcaption{display:block;font-size:.68rem;margin:.5rem 0 0}
 @media(max-width:735px){.build-grid,.comparison-stills{grid-template-columns:1fr}}
 @media(max-width:485px){.mast nav{flex-wrap:wrap;justify-content:flex-end;gap:.15rem .72rem}.mast .brand{white-space:nowrap}}
+
+/* Hangar illustration is distinct from the measured gameplay stills. */
+.arwing-display img{image-rendering:auto}
+.arwing-display figcaption{align-items:baseline;flex-wrap:wrap}
+.arwing-display figcaption a{white-space:nowrap;text-underline-offset:.28em}
+@media(max-width:735px){.arwing-display{width:100%;justify-self:center}}

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="540" viewBox="0 0 720 540">
+  <title>Arwing flight schematic</title>
+  <desc>Illustration of the Star Fox 64 Arwing with a white pointed fuselage, broad swept wings, cobalt G-diffusers, and a blue canopy.</desc>
+  <defs>
+    <radialGradient id="space" cx=".47" cy=".45" r=".76">
+      <stop stop-color="#123b45"/><stop offset="1" stop-color="#070e17"/>
+    </radialGradient>
+    <linearGradient id="hull" x2=".85" y2="1">
+      <stop stop-color="#f4feff"/><stop offset=".53" stop-color="#cbdde8"/><stop offset="1" stop-color="#859fb2"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".85" y2="1">
+      <stop stop-color="#6fd8ff"/><stop offset=".48" stop-color="#367de2"/><stop offset="1" stop-color="#123675"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="1" y2="1">
+      <stop stop-color="#a4f4ff"/><stop offset=".42" stop-color="#40bce5"/><stop offset="1" stop-color="#124779"/>
+    </linearGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 30V0h30" fill="none" stroke="#6fe5d1" stroke-opacity=".12"/></pattern>
+    <g id="wing" stroke-linejoin="round">
+      <!-- Main swept wing and faceted underside -->
+      <path d="M337 221 262 235 80 374 82 394 247 344 336 352 361 307Z" fill="#344e60" stroke="#0a1827" stroke-width="4"/>
+      <path d="M337 214 262 230 80 374 247 324 335 338 359 301Z" fill="url(#hull)" stroke="#11253b" stroke-width="3"/>
+      <path d="M91 365 253 235 265 254 240 310Z" fill="#f2fcff"/>
+      <path d="m92 374 147-65 28-56 37 24-20 65-37-18Z" fill="#b4c8d6"/>
+      <path d="m83 375 90-39-37 28-53 17Z" fill="#407ee7"/>
+      <path d="M103 378 218 340M242 317l33-58" fill="none" stroke="#597486" stroke-width="2"/>
+      <!-- Cobalt diffuser casing, dark inner panel and exhaust -->
+      <path d="m272 195 34-34 27 157-25 53-45 15 6-109Z" fill="#183e81" stroke="#0a1827" stroke-width="4"/>
+      <path d="m267 199 39-38 16 151-29 42-34 10 4-85Z" fill="url(#blue)" stroke="#10284d" stroke-width="2"/>
+      <path d="m267 199 39-38-5 48-30 53Z" fill="#74ceff"/>
+      <path d="m306 161 16 151-29 42 9-93Z" fill="#2c66c5"/>
+      <path d="m272 266 28-39-6 30-23 32Z" fill="#152e63"/>
+      <path d="m259 364 34-10 15 17-43 15Z" fill="#0d2141"/>
+      <path d="m271 369 20-7 7 9-27 8Z" fill="#62c8ff"/>
+      <path d="m267 312-17 15m16-9-14 15" stroke="#e8fcff" stroke-width="2"/>
+    </g>
+  </defs>
+  <path fill="url(#space)" d="M0 0h720v540H0z"/>
+  <path fill="url(#grid)" opacity=".78" d="M0 0h720v540H0z"/>
+  <g fill="none" stroke="#8ef1e0" stroke-opacity=".30">
+    <circle cx="360" cy="270" r="160"/><circle cx="360" cy="270" r="208" stroke-dasharray="3 9"/>
+    <path d="M360 53v434M126 270h468" stroke-dasharray="5 7"/>
+    <path d="M40 100V44h55m585 56V44h-55M40 440v56h55m585-56v56h-55" stroke-width="2"/>
+    <path d="M90 205v24m-12-12h24m514 85v26m-13-13h26M588 116v16m-8-8h16M117 435h15m-7-8v16"/>
+  </g>
+  <g fill="#aff7ed" opacity=".7">
+    <circle cx="144" cy="149" r="2"/><circle cx="202" cy="71" r="1.6"/><circle cx="540" cy="73" r="2"/>
+    <circle cx="590" cy="216" r="1.6"/><circle cx="58" cy="284" r="2"/><circle cx="648" cy="369" r="1.6"/>
+    <circle cx="205" cy="440" r="1.8"/><circle cx="573" cy="452" r="2.3"/><circle cx="470" cy="473" r="1.3"/>
+  </g>
+  <g transform="rotate(17 360 260)">
+    <path d="M360 83 313 189 256 205 80 374 253 390 332 403 360 433 389 403 467 390 640 374 464 205 406 189Z" fill="#040917" opacity=".43" transform="translate(8 12)"/>
+    <use href="#wing"/><use href="#wing" transform="translate(720 0) scale(-1 1)"/>
+    <!-- Long white Arwing nose, ridge and rear engine -->
+    <g stroke-linejoin="round">
+      <path d="M360 67 311 255 317 332 338 370 360 391 382 370 403 332 409 255Z" fill="#56748b" stroke="#091a29" stroke-width="4"/>
+      <path d="M360 67 321 227 317 302 341 348 360 366 379 348 403 302 399 227Z" fill="url(#hull)" stroke="#243950" stroke-width="2.5"/>
+      <path d="M360 67 326 232 360 243Z" fill="#f9ffff"/>
+      <path d="M360 67 394 232 360 243Z" fill="#adcadc"/>
+      <path d="m322 283 19 34 19 17 19-17 19-34-10 52-28 32-28-32Z" fill="#819fb4"/>
+      <path d="m320 296 13 24 8 12m59-36-13 24-8 12" fill="none" stroke="#eefbff" stroke-width="2"/>
+      <path d="m344 349 16 17 16-17 3 23-19 18-19-18Z" fill="#213a52" stroke="#142b40" stroke-width="2"/>
+      <path d="m350 363 10 9 10-9 1 9-11 11-11-11Z" fill="#5fc8ff"/>
+      <path d="m360 207-22 54 4 24 18 12 18-12 4-24Z" fill="#102b47" stroke="#193851" stroke-width="4"/>
+      <path d="m360 214-17 48 4 19 13 9 13-9 4-19Z" fill="url(#glass)"/>
+      <path d="m359 224-12 36 12-8Z" fill="#d1fbff" opacity=".88"/>
+      <path d="m360 298 18-13-5 16-13 12-13-12-5-16Z" fill="#e6f6ff"/>
+      <path d="m360 116-7 32 7 6 7-6Z" fill="#e65362"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#a2f6e1" stroke-width="1.2" opacity=".65">
+    <path d="M167 101h46l32 50M559 467h-55l-29-35"/>
+    <circle cx="245" cy="151" r="3"/><circle cx="475" cy="432" r="3"/>
+  </g>
+  <g fill="#aef1e1" font-family="monospace" font-size="17" font-weight="700">
+    <text x="55" y="107">ARWING</text><text x="559" y="472">SF / 01</text>
+  </g>
+</svg>
