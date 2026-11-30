@@ -1,0 +1,243 @@
+{
+  "scope": "Mupen64Plus with cxd4 and Angrylion software VI/RDP, 8 MiB RDRAM, cold boot to Corneria. Not physical hardware validation.",
+  "reference": "All three images are VI callback frame 5920 of the same scripted route through the Corneria approach. Labels use guest VI width and interlace bit 6, not export image dimensions.",
+  "stock_capture_5920_sha256": "d7873fb477591bff00bceca3b91f5c694af375e91eb984762030969166dc4105",
+  "stock_adjacent_vi_samples": [
+    {
+      "frame": 5880,
+      "seconds": 89.17,
+      "vi": [
+        "0x1300e",
+        "0x38fa80",
+        "0x140",
+        "0x2",
+        "0x0",
+        "0x3e52239",
+        "0x20d",
+        "0xc15",
+        "0xc150c15",
+        "0x6c02ec",
+        "0x2501ff",
+        "0xe0204",
+        "0x200",
+        "0x400"
+      ],
+      "width": 640,
+      "height": 240
+    },
+    {
+      "frame": 6000,
+      "seconds": 90.9,
+      "vi": [
+        "0x1300e",
+        "0x38fa80",
+        "0x140",
+        "0x2",
+        "0x0",
+        "0x3e52239",
+        "0x20d",
+        "0xc15",
+        "0xc150c15",
+        "0x6c02ec",
+        "0x2501ff",
+        "0xe0204",
+        "0x200",
+        "0x400"
+      ],
+      "width": 640,
+      "height": 240
+    }
+  ],
+  "pvm_capture_5920_sha256": "0d1010ee01857ffaeccc092135b45d4353d1d982e34a82dc81540982ae49850c",
+  "pvm_capture_5920_vi_sample": {
+    "frame": 5920,
+    "seconds": 64.47,
+    "vi": [
+      "0x1300e",
+      "0x534c80",
+      "0x280",
+      "0x2",
+      "0x0",
+      "0x3e52239",
+      "0x20d",
+      "0xc15",
+      "0xc150c15",
+      "0x6c02ec",
+      "0x2501ff",
+      "0xe0204",
+      "0x400",
+      "0x400"
+    ],
+    "width": 640,
+    "height": 240
+  },
+  "pvm_hero_png_sha256": "65363ee17bee1e6db1412a069db935aedc8a5ce6d0a3c520cc94880117f36c26",
+  "pvm_hero_verification": "Exact RGB pixel match after nearest-neighbor doubling of 240 rows into a 640\u00d7480 4:3 PNG.",
+  "hq_capture_5920_sha256": "786ad4eb8962a230b54dcacdc84cfa8d5676a5bc71ee1fd9f035e5109be51ebb",
+  "hq_capture_vi_samples": [
+    {
+      "frame": 480,
+      "seconds": 2.76,
+      "vi": [
+        "0x1304e",
+        "0x615c80",
+        "0x280",
+        "0x2",
+        "0x0",
+        "0x3e52239",
+        "0x20c",
+        "0xc15",
+        "0xc150c15",
+        "0x6c02ec",
+        "0x2301fd",
+        "0xe0204",
+        "0x400",
+        "0x2000200"
+      ],
+      "width": 640,
+      "height": 480
+    },
+    {
+      "frame": 5920,
+      "seconds": 78.78,
+      "vi": [
+        "0x1304e",
+        "0x57fc80",
+        "0x280",
+        "0x2",
+        "0x0",
+        "0x3e52239",
+        "0x20c",
+        "0xc15",
+        "0xc150c15",
+        "0x6c02ec",
+        "0x2301fd",
+        "0xe0204",
+        "0x400",
+        "0x2000200"
+      ],
+      "width": 640,
+      "height": 480
+    },
+    {
+      "frame": 5954,
+      "seconds": 79.13,
+      "vi": [
+        "0x1304e",
+        "0x6abc80",
+        "0x280",
+        "0x2",
+        "0x0",
+        "0x3e52239",
+        "0x20c",
+        "0xc15",
+        "0xc150c15",
+        "0x6c02ec",
+        "0x2301fd",
+        "0xe0204",
+        "0x400",
+        "0x2000200"
+      ],
+      "width": 640,
+      "height": 480
+    },
+    {
+      "frame": 5990,
+      "seconds": 79.53,
+      "vi": [
+        "0x1304e",
+        "0x6abc80",
+        "0x280",
+        "0x2",
+        "0x0",
+        "0x3e52239",
+        "0x20c",
+        "0xc15",
+        "0xc150c15",
+        "0x6c02ec",
+        "0x2301fd",
+        "0xe0204",
+        "0x400",
+        "0x2000200"
+      ],
+      "width": 640,
+      "height": 480
+    },
+    {
+      "frame": 6255,
+      "seconds": 82.73,
+      "vi": [
+        "0x1304e",
+        "0x6ac180",
+        "0x280",
+        "0x2",
+        "0x1",
+        "0x3e52239",
+        "0x20c",
+        "0xc15",
+        "0xc150c15",
+        "0x6c02ec",
+        "0x2501ff",
+        "0xe0204",
+        "0x400",
+        "0x2000200"
+      ],
+      "width": 640,
+      "height": 480
+    },
+    {
+      "frame": 6416,
+      "seconds": 84.71,
+      "vi": [
+        "0x1304e",
+        "0x6abc80",
+        "0x280",
+        "0x2",
+        "0x0",
+        "0x3e52239",
+        "0x20c",
+        "0xc15",
+        "0xc150c15",
+        "0x6c02ec",
+        "0x2301fd",
+        "0xe0204",
+        "0x400",
+        "0x2000200"
+      ],
+      "width": 640,
+      "height": 480
+    },
+    {
+      "frame": 6950,
+      "seconds": 91.54,
+      "vi": [
+        "0x1304e",
+        "0x6abc80",
+        "0x280",
+        "0x2",
+        "0x0",
+        "0x3e52239",
+        "0x20c",
+        "0xc15",
+        "0xc150c15",
+        "0x6c02ec",
+        "0x2301fd",
+        "0xe0204",
+        "0x400",
+        "0x2000200"
+      ],
+      "width": 640,
+      "height": 480
+    }
+  ],
+  "hq_bps_sha256": "c41d728204ab26de873a569d3acd00faee9c6492a6261625ddfcd3df0f0415f7",
+  "hq_bps_crc32": [
+    "b1b5fc46",
+    "9e963247",
+    "9b5f2e6c"
+  ],
+  "hq_source_sha256": "385bcf1901ed12fb1152f3c227d1968cc54ae41e8566da66695df71af40a573f",
+  "hq_applied_sha256": "bab87c4d5369c60f9251e9f8ac881383360714a4584df1de805442779f736535",
+  "hq_verified": "BPS source, target, patch CRC and CIC checksum passed.",
+  "hq_observed": "Severe cropped/vertically stretched scene under Angrylion as also reported previously under Glide64mk2. Combat gauges are hidden before the first chord, visible at frame 5990, hidden again at 6255; the pause page appears at 6416. Normal positioning and physical MiSTer/PVM remain unverified."
+}

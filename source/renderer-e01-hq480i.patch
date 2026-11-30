@@ -1,0 +1,118 @@
+diff --git a/include/gfx.h b/include/gfx.h
+index ea9ab05..d10474d 100644
+--- a/include/gfx.h
++++ b/include/gfx.h
+@@ -5,8 +5,8 @@
+ #include "sf64math.h"
+ #include "libc/stdbool.h"
+ 
+-#define SCREEN_WIDTH  320
+-#define SCREEN_HEIGHT 240
++#define SCREEN_WIDTH  640
++#define SCREEN_HEIGHT 480
+ 
+ #define FILL_COLOR(rgba) (((rgba) << 0x10) | (rgba))
+ #define RGBA16_RED(color16) (((color16) >> 0xB) & 0x1F)
+diff --git a/include/macros.h b/include/macros.h
+index ac923cf..c0ec3ee 100644
+--- a/include/macros.h
++++ b/include/macros.h
+@@ -3,8 +3,8 @@
+ 
+ #include "alignment.h"
+ 
+-#define SCREEN_WIDTH  320
+-#define SCREEN_HEIGHT 240
++#define SCREEN_WIDTH  640
++#define SCREEN_HEIGHT 480
+ #define SCREEN_MARGIN 8
+ 
+ #define TIME_IN_SECONDS(x) (x * 30);
+diff --git a/src/engine/fox_game.c b/src/engine/fox_game.c
+index 1f3e1d3..219f470 100644
+--- a/src/engine/fox_game.c
++++ b/src/engine/fox_game.c
+@@ -184,12 +184,16 @@ void Game_InitMasterDL(Gfx** dList) {
+ }
+ 
+ void Game_InitStandbyDL(Gfx** dList) {
++    s32 i;
+     gSPDisplayList((*dList)++, gRcpInitDL);
+-    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT * 3);
++    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+     gDPSetFillColor((*dList)++, FILL_COLOR(0x0001));
+-    gDPSetColorImage((*dList)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, SCREEN_WIDTH, gFrameBuffers[0].data);
+-    gDPFillRectangle((*dList)++, 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT * 3 - 1);
+-    gDPPipeSync((*dList)++);
++    /* A 1440-row clear exceeds RDP coordinate encoding. Clear each image. */
++    for (i = 0; i < 3; i++) {
++        gDPSetColorImage((*dList)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, SCREEN_WIDTH, gFrameBuffers[i].data);
++        gDPFillRectangle((*dList)++, 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
++        gDPPipeSync((*dList)++);
++    }
+     gDPSetColorDither((*dList)++, G_CD_MAGICSQ);
+ }
+ 
+diff --git a/src/sys/sys_main.c b/src/sys/sys_main.c
+index 2b76103..38ec707 100644
+--- a/src/sys/sys_main.c
++++ b/src/sys/sys_main.c
+@@ -1,8 +1,10 @@
++#include "PR/rcp.h"
+ #include "sys.h"
+ #include "sf64audio_external.h"
+ #include "mods.h"
+ 
+ s32 sGammaMode = 1;
++static OSViMode sNativeViMode;
+ 
+ SPTask* gCurrentTask;
+ SPTask* sAudioTasks[1];
+@@ -82,6 +84,12 @@ u8 gSerialThreadStack[0x1000];   // 800E0FB0
+ 
+ void Main_Initialize(void) {
+     u8 i;
++    /* E01 requires NTSC and Expansion Pak before larger buffers are touched. */
++    if (osMemSize < 0x800000 || osTvType != OS_TV_NTSC) {
++        osViBlack(true);
++        for (;;) {}
++    }
++
+ 
+     gVIsPerFrame = 0;
+     gSysFrameCount = 0;
+@@ -194,7 +202,18 @@ void Main_SetVIMode(void) {
+             break;
+         default:
+         case OS_TV_NTSC:
+-            osViSetMode(&osViModeNtscLan1);
++            sNativeViMode = osViModeNtscLan1;
++            sNativeViMode.type = OS_VI_NTSC_HAF1;
++            sNativeViMode.comRegs.ctrl = VI_CTRL_TYPE_16 | VI_CTRL_GAMMA_DITHER_ON | VI_CTRL_GAMMA_ON | VI_CTRL_DIVOT_ON | VI_CTRL_SERRATE_ON | 0x3000;
++            sNativeViMode.comRegs.width = 640;
++            sNativeViMode.comRegs.xScale = 1024;
++            sNativeViMode.comRegs.vSync = 524;
++            sNativeViMode.fldRegs[0].origin = 1280;
++            sNativeViMode.fldRegs[1].origin = 2560;
++            sNativeViMode.fldRegs[0].yScale = sNativeViMode.fldRegs[1].yScale = 0x02000200;
++            sNativeViMode.fldRegs[0].vStart = (35 << 16) | 509;
++            sNativeViMode.fldRegs[1].vStart = (37 << 16) | 511;
++            osViSetMode(&sNativeViMode);
+             break;
+     }
+ 
+diff --git a/yamls/us/rev1/main.yaml b/yamls/us/rev1/main.yaml
+index bca97f0..2476ce4 100644
+--- a/yamls/us/rev1/main.yaml
++++ b/yamls/us/rev1/main.yaml
+@@ -411,7 +411,7 @@
+   - name: buffers
+     exclusive_ram_id: buffer
+     type: code
+-    vram: 0x80281000
+-    bss_size: 0x17F000
++    vram: 0x80400000
++    bss_size: 0x341780
+     subsegments:
+-    - { type: .bss, vram: 0x80281000, name: buffers }
++    - { type: .bss, vram: 0x80400000, name: buffers }
