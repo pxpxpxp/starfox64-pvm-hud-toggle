@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Star Fox 64 E01: native 640×240 progressive video and a toggleable gameplay HUD for 4:3 CRT play.">
+<title>Star Fox 64 · E01 PVM</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast wrap">
+<a class="brand" href="#top" aria-label="E01 PVM home"><span class="mark" aria-hidden="true">◢</span> E01 / PVM</a>
+<nav aria-label="Page"><a href="#showcase">Showcase</a><a href="#features">Features</a><a href="#install">Install</a></nav>
+</header>
+<main id="main">
+<section class="hero wrap" id="top" aria-labelledby="title">
+<div class="hero-copy">
+<p class="kicker"><span class="pips" aria-hidden="true">•••</span> CORNERIA FLIGHT SYSTEMS</p>
+<h1 id="title">STAR FOX<span>64</span></h1>
+<h2>HUD off.<br>Eyes up.</h2>
+<p class="deck">Native 640×240 progressive rendering, with a gameplay HUD you can bring back at any time. Built for 4:3 on a CRT.</p>
+<div class="buttons"><a class="button primary" href="Star_Fox_64_E01_PVM_240p_HUD_Toggle.bps" download>Download BPS <span aria-hidden="true">↓</span></a><a class="button secondary" href="#showcase">Watch comparison <span aria-hidden="true">↘</span></a></div>
+<p class="micro">USA REV 1 &nbsp;/&nbsp; 8 MiB EXPANSION RAM &nbsp;/&nbsp; NO ROM INCLUDED</p>
+</div>
+<figure class="display">
+<div class="display-bar"><span><i></i> VISUAL FEED</span><span>01 / CORNERIA</span></div>
+<img src="assets/corneria-hudless.png" alt="The Arwing approaches Corneria with combat gauges hidden and its targeting reticle visible" width="640" height="480">
+<figcaption><span>EMULATOR CAPTURE</span><span>640×240p &nbsp;/&nbsp; 4:3 DISPLAY</span></figcaption>
+</figure>
+</section>
+<section id="showcase" class="section wrap">
+<p class="kicker">01 / FLIGHT RECORD</p>
+<h2>Stock vs. E01</h2>
+<p class="intro">The same Corneria approach on both builds. Watch the gauges come back, disappear again, and see what still works while they’re hidden.</p>
+<div class="video-shell" data-deck><div class="video-screen">
+<video controls playsinline preload="metadata" poster="assets/comparison-poster.jpg" aria-label="Star Fox 64 stock versus E01 PVM HUD Toggle gameplay comparison">
+<source src="assets/Star_Fox_64_E01_PVM_HUD_Toggle_Showcase.mp4" type="video/mp4">
+Your browser can’t play this video. <a href="assets/Star_Fox_64_E01_PVM_HUD_Toggle_Showcase.mp4">Download it here.</a>
+</video></div><div class="deck-controls" hidden><div class="deck-head"><strong>ARWING FLIGHT RECORDER</strong><button type="button" data-scanlines aria-pressed="false">Scanlines: off</button></div><div class="chapter-bar" aria-label="Video chapters"><button type="button" data-chapter="0">Mission briefing</button><button type="button" data-chapter="2.8">Approach</button><button type="button" data-chapter="3.9">HUD on</button><button type="button" data-chapter="8.57">HUD off</button><button type="button" data-chapter="11.55">Pause</button><button type="button" data-chapter="16.95">Resume</button></div><p class="deck-status" role="status"></p></div>
+<div class="video-caption"><span>ACTUAL GAMEPLAY · MUPEN64PLUS · SILENT</span><a href="assets/Star_Fox_64_E01_PVM_HUD_Toggle_Showcase.mp4" download>Download MP4</a></div>
+</div>
+</section>
+<section id="features" class="section wrap">
+<p class="kicker">02 / CHANGE LOG</p><h2>What changes in flight</h2>
+<div class="cards">
+<article><p class="tag">01 / VIDEO</p><h3>More horizontal detail</h3><p>The stock game renders 320×240. E01 draws 640 horizontal samples and keeps 240 progressive lines. Display both at 4:3; this is neither widescreen nor 480i.</p></article>
+<article><p class="tag">02 / INPUT</p><h3>Gauges when you want them</h3><p>Combat gauges start hidden during normal flight; mission and pause cards remain. Hold <kbd>Z</kbd> and tap <kbd>D-pad Left</kbd> to show it. Repeat the chord to hide it again.</p></article>
+<article><p class="tag">03 / GAMEPLAY</p><h3>Keep your bearings</h3><p>The toggle suppresses the combat gauges and counters. The targeting reticle, radio dialogue, and pause screen are still available.</p></article>
+</div>
+</section>
+<section id="install" class="section wrap">
+<p class="kicker">03 / FLIGHT CHECK</p><h2>Patch your own ROM</h2>
+<div class="setup">
+<ol><li>Start with your unmodified <strong>Star Fox 64 (USA) (Rev 1)</strong> big-endian <code>.z64</code>. Match the source MD5 below.</li><li>Apply the <a href="Star_Fox_64_E01_PVM_240p_HUD_Toggle.bps" download>BPS</a> with a BPS-compatible patcher. Apply it directly to the clean ROM, not on top of an older patch.</li><li>Use <strong>8 MiB Expansion RAM</strong> and a normal <strong>4:3</strong> display. On MiSTer, use a compatible stock N64 core and keep a backup of your save. No changes to MiSTer Main.</li></ol>
+<aside class="digest"><p class="tag">CLEAN SOURCE · MD5</p><code>741a94eee093c4c8684e66b89f8685e8</code><p class="tag">PATCHED OUTPUT · SHA-256</p><code>48878525e2ade774c401f5463957e141ad21c975485f0b475b22ac0c3d6e4e6e</code></aside>
+</div>
+<p class="scope"><strong>Test scope:</strong> Emulator gameplay and patch checks, not physical N64, MiSTer or PVM validation. Native 240p claims refer to video registers. The 4:3 video presentation does not establish hardware frame rates, rumble, or full-game compatibility.</p>
+</section>
+</main>
+<footer class="wrap"><div><strong>E01 / PVM</strong><p>Unofficial fan project. No game ROM included.</p></div><div><a href="README.md">Release notes &amp; hashes</a><a href="https://github.com/sonicdcer/sf64">Star Fox 64 decompilation</a></div></footer>
+<script src="deck.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+*.z64
+*.n64
+*.v64
+*.srm
+*.eep
+*.fla
+*.st
+__pycache__/
+source/fox-work/pvm-hook/
+source/sm64-work/toolchain/

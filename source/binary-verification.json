@@ -1,0 +1,46 @@
+{
+  "source_sha256": "385bcf1901ed12fb1152f3c227d1968cc54ae41e8566da66695df71af40a573f",
+  "renderer_parent_sha256": "d8bfb05df6c6c62e2a70a8d6242a081d2b41aff0d90ee69a65b667431199ea98",
+  "patch_sha256": "01e94974c4047796d41a6c1a3d49cba9049b04b6b84b8ab65823f6c0d0ece21c",
+  "target_sha256": "48878525e2ade774c401f5463957e141ad21c975485f0b475b22ac0c3d6e4e6e",
+  "bps_crc32": [
+    "b1b5fc46",
+    "5b8f6282",
+    "d9455730"
+  ],
+  "target_cic6102": [
+    "81b65007",
+    "68f70f62"
+  ],
+  "diff_bytes": 301,
+  "allowed_ranges": [
+    [
+      "0x10",
+      "0x18"
+    ],
+    [
+      "0xa4c90",
+      "0xa4de0"
+    ],
+    [
+      "0xb987c",
+      "0xb9880"
+    ],
+    [
+      "0x90b30",
+      "0x90b34"
+    ],
+    [
+      "0x90b20",
+      "0x90b24"
+    ],
+    [
+      "0xa4260",
+      "0xa4264"
+    ],
+    [
+      "0xa43d4",
+      "0xa43d8"
+    ]
+  ]
+}

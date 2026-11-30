@@ -1,0 +1,279 @@
+{
+  "comparison_scope": "Corneria gameplay; matching early route, independent disposable emulation sessions; no hardware speed/audio/rumble certification",
+  "results": {
+    "5920": {
+      "stock_meter_pixels": 214,
+      "patched_meter_pixels": 0
+    },
+    "5990": {
+      "stock_meter_pixels": 214,
+      "patched_meter_pixels": 208
+    },
+    "6250": {
+      "stock_meter_pixels": 214,
+      "patched_meter_pixels": 0
+    }
+  },
+  "first_sample_visible": 5956,
+  "first_sample_hidden_again": 6236,
+  "stock": {
+    "vi_width": 320,
+    "vertical_output": 240,
+    "interlace": false,
+    "vi_vsync": 525,
+    "samples": 18,
+    "key_samples": [
+      {
+        "frame": 5800,
+        "seconds": 87.84,
+        "vi": [
+          "0x1300e",
+          "0x3daa80",
+          "0x140",
+          "0x2",
+          "0x0",
+          "0x3e52239",
+          "0x20d",
+          "0xc15",
+          "0xc150c15",
+          "0x6c02ec",
+          "0x2501ff",
+          "0xe0204",
+          "0x200",
+          "0x400"
+        ],
+        "width": 640,
+        "height": 240
+      },
+      {
+        "frame": 6000,
+        "seconds": 90.9,
+        "vi": [
+          "0x1300e",
+          "0x38fa80",
+          "0x140",
+          "0x2",
+          "0x0",
+          "0x3e52239",
+          "0x20d",
+          "0xc15",
+          "0xc150c15",
+          "0x6c02ec",
+          "0x2501ff",
+          "0xe0204",
+          "0x200",
+          "0x400"
+        ],
+        "width": 640,
+        "height": 240
+      },
+      {
+        "frame": 6416,
+        "seconds": 96.15,
+        "vi": [
+          "0x1300e",
+          "0x3b5280",
+          "0x140",
+          "0x2",
+          "0x0",
+          "0x3e52239",
+          "0x20d",
+          "0xc15",
+          "0xc150c15",
+          "0x6c02ec",
+          "0x2501ff",
+          "0xe0204",
+          "0x200",
+          "0x400"
+        ],
+        "width": 640,
+        "height": 240
+      },
+      {
+        "frame": 6780,
+        "seconds": 101.26,
+        "vi": [
+          "0x1300e",
+          "0x38fa80",
+          "0x140",
+          "0x2",
+          "0x0",
+          "0x3e52239",
+          "0x20d",
+          "0xc15",
+          "0xc150c15",
+          "0x6c02ec",
+          "0x2501ff",
+          "0xe0204",
+          "0x200",
+          "0x400"
+        ],
+        "width": 640,
+        "height": 240
+      },
+      {
+        "frame": 6960,
+        "seconds": 103.9,
+        "vi": [
+          "0x1300e",
+          "0x38fa80",
+          "0x140",
+          "0x2",
+          "0x0",
+          "0x3e52239",
+          "0x20d",
+          "0xc15",
+          "0xc150c15",
+          "0x6c02ec",
+          "0x2501ff",
+          "0xe0204",
+          "0x200",
+          "0x400"
+        ],
+        "width": 640,
+        "height": 240
+      }
+    ]
+  },
+  "patched-replay": {
+    "vi_width": 640,
+    "vertical_output": 240,
+    "interlace": false,
+    "vi_vsync": 525,
+    "samples": 21,
+    "key_samples": [
+      {
+        "frame": 5800,
+        "seconds": 63.34,
+        "vi": [
+          "0x1300e",
+          "0x534c80",
+          "0x280",
+          "0x2",
+          "0x0",
+          "0x3e52239",
+          "0x20d",
+          "0xc15",
+          "0xc150c15",
+          "0x6c02ec",
+          "0x2501ff",
+          "0xe0204",
+          "0x400",
+          "0x400"
+        ],
+        "width": 640,
+        "height": 240
+      },
+      {
+        "frame": 5990,
+        "seconds": 65.23,
+        "vi": [
+          "0x1300e",
+          "0x5cac80",
+          "0x280",
+          "0x2",
+          "0x0",
+          "0x3e52239",
+          "0x20d",
+          "0xc15",
+          "0xc150c15",
+          "0x6c02ec",
+          "0x2501ff",
+          "0xe0204",
+          "0x400",
+          "0x400"
+        ],
+        "width": 640,
+        "height": 240
+      },
+      {
+        "frame": 6000,
+        "seconds": 65.37,
+        "vi": [
+          "0x1300e",
+          "0x57fc80",
+          "0x280",
+          "0x2",
+          "0x0",
+          "0x3e52239",
+          "0x20d",
+          "0xc15",
+          "0xc150c15",
+          "0x6c02ec",
+          "0x2501ff",
+          "0xe0204",
+          "0x400",
+          "0x400"
+        ],
+        "width": 640,
+        "height": 240
+      },
+      {
+        "frame": 6416,
+        "seconds": 70.62,
+        "vi": [
+          "0x1300e",
+          "0x5cac80",
+          "0x280",
+          "0x2",
+          "0x0",
+          "0x3e52239",
+          "0x20d",
+          "0xc15",
+          "0xc150c15",
+          "0x6c02ec",
+          "0x2501ff",
+          "0xe0204",
+          "0x400",
+          "0x400"
+        ],
+        "width": 640,
+        "height": 240
+      },
+      {
+        "frame": 6780,
+        "seconds": 74.29,
+        "vi": [
+          "0x1300e",
+          "0x57fc80",
+          "0x280",
+          "0x2",
+          "0x0",
+          "0x3e52239",
+          "0x20d",
+          "0xc15",
+          "0xc150c15",
+          "0x6c02ec",
+          "0x2501ff",
+          "0xe0204",
+          "0x400",
+          "0x400"
+        ],
+        "width": 640,
+        "height": 240
+      },
+      {
+        "frame": 6960,
+        "seconds": 76.32,
+        "vi": [
+          "0x1300e",
+          "0x57fc80",
+          "0x280",
+          "0x2",
+          "0x0",
+          "0x3e52239",
+          "0x20d",
+          "0xc15",
+          "0xc150c15",
+          "0x6c02ec",
+          "0x2501ff",
+          "0xe0204",
+          "0x400",
+          "0x400"
+        ],
+        "width": 640,
+        "height": 240
+      }
+    ]
+  }
+}
