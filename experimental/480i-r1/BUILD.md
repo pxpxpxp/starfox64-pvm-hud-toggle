@@ -1,3 +1,5 @@
+> This R1 build guide is archived. See the [current v1.1 instructions](../../v1.1/BUILD.md).
+
 # Building and testing E01 R1
 
 ## Source paths
@@ -66,7 +68,7 @@ At game frame 1747, with stock rows repeated for 4:3 presentation, the green bra
 
 [Capture sources](capture/) include the headless VI output adapter, controller script, symbol subsets, CSV writer and PNG exporter. The capture program targets little-endian x86-64 Linux and the pinned API layouts. It disables the speed limiter, opens a new save/configuration directory for each run and uses one controller without a pak. The input schedule is in `run.c`. There is no audio output plugin. The adapter copies the filtered Angrylion VI output without window scaling, post-processing or hidden overscan. The RDP and RSP internals are unchanged.
 
-The published HQ BPS SHA-256 is `c41d728204ab26de873a569d3acd00faee9c6492a6261625ddfcd3df0f0415f7`. Get the [original HQ patch](https://github.com/pxpxpxp/starfox64-pvm-hud-toggle/blob/main/Star_Fox_64_E01_HQ_480i_Experimental_HUD_Toggle.bps) and apply it separately to a clean dump. The commands assume Floating IPS is available as `flips`. The independent check used revision `ff216a75df0987047a67d7923567dc4482ce07ac`. Use absolute paths to the two inputs and a new output directory.
+The published HQ BPS SHA-256 is `c41d728204ab26de873a569d3acd00faee9c6492a6261625ddfcd3df0f0415f7`. For historical comparison, use a local copy of the deprecated HQ patch and apply it separately to a clean dump. The commands assume Floating IPS is available as `flips`. The independent check used revision `ff216a75df0987047a67d7923567dc4482ce07ac`. Use absolute paths to the two inputs and a new output directory.
 
 ```bash
 set -eu

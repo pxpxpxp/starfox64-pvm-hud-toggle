@@ -1,0 +1,43 @@
+{
+  "sites": {
+    "fox_input": {
+      "site": "0x800b827c",
+      "native": "0x800b7bbc",
+      "hook": "0x800a3710"
+    },
+    "fox_single_hud": {
+      "site": "0x8008fe60",
+      "native": "0x8008f97c",
+      "hook": "0x800a3698"
+    },
+    "fox_vs_hud": {
+      "site": "0x8008fe50",
+      "native": "0x8008f95c",
+      "hook": "0x800a36bc"
+    },
+    "fox_boss_hud": {
+      "site": "0x800a2c5c",
+      "native": "0x8008de78",
+      "hook": "0x800a36a4"
+    },
+    "fox_countdown_hud": {
+      "site": "0x800a2dd0",
+      "native": "0x8002e7c8",
+      "hook": "0x800a36b0"
+    }
+  },
+  "hud_visible": "0x800a37b8",
+  "hook_bytes": 304,
+  "buffer_start": "0x8057f780",
+  "buffer_end": "0x80741780",
+  "clean": "385bcf1901ed12fb1152f3c227d1968cc54ae41e8566da66695df71af40a573f",
+  "renderer": "54d97a11a2d547faa875ffc6f1a44897969522856d87acc5fd5203ef3d77f291",
+  "target": "be6d240ad415dbfc4e7fba5fc639a1267bd0461c175fd1ae26103a23f57003ea",
+  "patch": "bb23b3aeacfdc2e87dfad7c9ce7276ce8a250f36f7a6899b322c60446871e72d",
+  "crc32": [
+    "b1b5fc46",
+    "b26903f3",
+    "f6d8163a"
+  ],
+  "cic6102": "ea786aac33d17578"
+}

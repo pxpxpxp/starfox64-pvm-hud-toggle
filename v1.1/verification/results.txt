@@ -1,0 +1,50 @@
+All four RGB rasters identical to source
+test_1cycle_fill_and_empty_clip (__main__.Machine.test_1cycle_fill_and_empty_clip) ... ok
+test_all_hud_paths_update_and_restore_cursor (__main__.Machine.test_all_hud_paths_update_and_restore_cursor) ... ok
+test_all_rectangle_callers (__main__.Machine.test_all_rectangle_callers) ... ok
+test_bps_and_cic (__main__.Machine.test_bps_and_cic) ... ok
+test_buffer_rotation (__main__.Machine.test_buffer_rotation) ... ok
+test_controller_edge_mask_restore (__main__.Machine.test_controller_edge_mask_restore) ... ok
+test_empty_offscreen_and_zero_scale (__main__.Machine.test_empty_offscreen_and_zero_scale) ... ok
+test_fault_glyph_stride_and_edge (__main__.Machine.test_fault_glyph_stride_and_edge) ... ok
+test_fractional_and_bottom_right (__main__.Machine.test_fractional_and_bottom_right) ... ok
+test_full_viewport_and_depth (__main__.Machine.test_full_viewport_and_depth) ... ok
+test_glyph_source_and_extent (__main__.Machine.test_glyph_source_and_extent) ... ok
+test_haf1_mode_before_os_call (__main__.Machine.test_haf1_mode_before_os_call) ... ok
+test_normal_mirrored_and_flipped_clipping (__main__.Machine.test_normal_mirrored_and_flipped_clipping) ... ok
+test_opaque_and_blended_clears (__main__.Machine.test_opaque_and_blended_clears) ... ok
+test_projection_args (__main__.Machine.test_projection_args) ... ok
+test_three_independent_clears (__main__.Machine.test_three_independent_clears) ... ok
+test_versus_scissors_centers_and_depth (__main__.Machine.test_versus_scissors_centers_and_depth) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.313s
+
+OK
+test_export_integrity (__main__.Run.test_export_integrity) ... ok
+test_guest_timeline (__main__.Run.test_guest_timeline) ... ok
+test_matching_samples (__main__.Run.test_matching_samples) ... ok
+test_native_fields (__main__.Run.test_native_fields) ... ok
+test_stock_framing (__main__.Run.test_stock_framing) ... ok
+test_title_placement_and_size (__main__.Run.test_title_placement_and_size) ... ok
+test_toggle_pause_and_resume (__main__.Run.test_toggle_pause_and_resume) ... ok
+test_visible_gauges_and_radio (__main__.Run.test_visible_gauges_and_radio) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.039s
+
+OK
+test_table_and_file_contents (__main__.Layout.test_table_and_file_contents) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.340s
+
+OK
+Verified clean source, patch, all BPS CRCs, target and CIC6102.
+Target SHA-256 be6d240ad415dbfc4e7fba5fc639a1267bd0461c175fd1ae26103a23f57003ea
+bb23b3aeacfdc2e87dfad7c9ce7276ce8a250f36f7a6899b322c60446871e72d  private/v11-build/Star_Fox_64_E01_v1.1_480i_HUD_Toggle.bps
+bb23b3aeacfdc2e87dfad7c9ce7276ce8a250f36f7a6899b322c60446871e72d  private/v11-verify/Star_Fox_64_E01_v1.1_480i_HUD_Toggle.bps
+54d97a11a2d547faa875ffc6f1a44897969522856d87acc5fd5203ef3d77f291  sf64/build/starfox64.us.rev1.z64
+54d97a11a2d547faa875ffc6f1a44897969522856d87acc5fd5203ef3d77f291  reproduction/build/starfox64.us.rev1.z64
+be6d240ad415dbfc4e7fba5fc639a1267bd0461c175fd1ae26103a23f57003ea  private/v11-reapplied.z64
+11 image pairs including wipe controls passed

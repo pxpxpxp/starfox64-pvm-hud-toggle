@@ -1,4 +1,8 @@
-# Star Fox 64 E01 480i R1 · Experimental
+# Deprecated · E01 480i R1
+
+**Use [v1.1](../../v1.1/README.md) for current downloads and documentation.** The [project page](https://pxpxpxp.github.io/starfox64-pvm-hud-toggle/#builds) has the active patches. R1 produces the same game image as v1.1. The files in this folder are retained for reproducibility.
+
+## Archived R1 notes
 
 This standalone patch restores the 4:3 composition of the original game at native 640×480 interlaced resolution. The corrected video output, targeting brackets, gauges, dialogue and pause page were checked on a scripted Corneria route under software emulation. Physical hardware remains unverified.
 

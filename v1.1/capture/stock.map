@@ -1,0 +1,8 @@
+0x80177834 gGameState
+0x80177854 gPlayState
+0x80177db0 gGameFrameCount
+0x80137e7c gSysFrameCount
+0x80137e78 gVIsPerFrame
+0x80178234 gCurrentLevel
+0x80178280 gPlayer
+0x80177a80 gCsFrameCount

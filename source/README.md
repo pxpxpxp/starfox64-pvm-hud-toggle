@@ -1,4 +1,8 @@
-# Source layout
+# Renderer sources
+
+The current 480i release is [v1.1](../v1.1/README.md). See its [renderer patch](../v1.1/source/renderer-e01-480i-v1.1.patch), [build instructions](../v1.1/BUILD.md) and [regression tests](../v1.1/tests/). The original HQ and R1 links are deprecated. This directory preserves the original PVM sources and historical HQ files.
+
+## PVM and archived HQ sources
 
 - `renderer-e01-hq480i.patch`: archived predecessor renderer delta for the separate experimental native 640×480 interlaced build; pinned to the same upstream commit.
 - `renderer-e01.patch`: recovered native E01 640×240 renderer changes for the Star Fox 64 decompilation, base revision `4235c59f00b04440e3fd5fec49f0bc80e48cf212`, original candidate `baf4a1e7779a6dd0e9a45f7e063c1df14e792c81`.
