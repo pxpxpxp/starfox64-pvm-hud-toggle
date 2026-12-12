@@ -1,0 +1,637 @@
+[
+  {
+    "scene": "Title",
+    "game": 161,
+    "captures": [
+      {
+        "run": "before",
+        "vi": 480,
+        "state": [
+          "2",
+          "0",
+          "161",
+          "0",
+          "0",
+          "00000000",
+          "00000000",
+          "00000000",
+          "0"
+        ],
+        "origin": "615c80",
+        "parity": 0,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/before-0480.png",
+        "rgba_sha256": "1670710cda0dea395645b86592707434d10ba3eea9a33eed75606e96a89ef5ac",
+        "rgb_sha256": "40ed58829f648e8129da588ca92f5b0c3de77b551481ba0e2ba17349cf4ab2d5"
+      },
+      {
+        "run": "vi_only",
+        "vi": 480,
+        "state": [
+          "2",
+          "0",
+          "161",
+          "0",
+          "0",
+          "00000000",
+          "00000000",
+          "00000000",
+          "0"
+        ],
+        "origin": "615c80",
+        "parity": 0,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/vi_only-0480.png",
+        "rgba_sha256": "1efb18756c6fd55b3a4a59f2e6343b73d4695d71081bb8942bb914b49abefb7c",
+        "rgb_sha256": "cf7e19fd522a9d04a6638e1e8a04601a6bc5ab0e8e75d029a03b5e9a9314eb89"
+      },
+      {
+        "run": "after",
+        "vi": 480,
+        "state": [
+          "2",
+          "0",
+          "161",
+          "0",
+          "0",
+          "00000000",
+          "00000000",
+          "00000000",
+          "0"
+        ],
+        "origin": "615c80",
+        "parity": 0,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/after-0480.png",
+        "rgba_sha256": "d2d42b25dc088b36c10b8fad1647abbbaecdbf0d305eada7723bb526c74f9197",
+        "rgb_sha256": "712f6e128fbbcfd968287237b74a3fd88e2873e652588a8d826e014da433b957"
+      }
+    ]
+  },
+  {
+    "scene": "Menu animation",
+    "game": 17,
+    "captures": [
+      {
+        "run": "before",
+        "vi": 700,
+        "state": [
+          "3",
+          "0",
+          "17",
+          "0",
+          "0",
+          "00000000",
+          "00000000",
+          "00000000",
+          "0"
+        ],
+        "origin": "615c80",
+        "parity": 0,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/before-0700.png",
+        "rgba_sha256": "cf1ddb9af799869ea47aa4599cc88f1af7d2a6a5062b7798427aed44fdf1f34f",
+        "rgb_sha256": "e7699b146e566f548f06a96da4cb67440780a66ee849c86a3e4877aac86ae864"
+      },
+      {
+        "run": "vi_only",
+        "vi": 700,
+        "state": [
+          "3",
+          "0",
+          "17",
+          "0",
+          "0",
+          "00000000",
+          "00000000",
+          "00000000",
+          "0"
+        ],
+        "origin": "615c80",
+        "parity": 0,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/vi_only-0700.png",
+        "rgba_sha256": "9f0d430dd5256be44f0d100e33c40a6584c126010de18183315dd6bc14658095",
+        "rgb_sha256": "23425448a1de44f721865bffafcb9991df819c70dc3c4562ad50112f7323bf05"
+      },
+      {
+        "run": "after",
+        "vi": 700,
+        "state": [
+          "3",
+          "0",
+          "17",
+          "0",
+          "0",
+          "00000000",
+          "00000000",
+          "00000000",
+          "0"
+        ],
+        "origin": "615c80",
+        "parity": 0,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/after-0700.png",
+        "rgba_sha256": "4cab3ad2addaf22a9cf470caa05b2e42c3daabdc38e98aff6b25c39c16a06116",
+        "rgb_sha256": "e69438ad3313f9c09cd84147c27838e58774a1dff9d6e6a02c2325a3e84cf1f1"
+      }
+    ]
+  },
+  {
+    "scene": "Corneria with gauges",
+    "game": 1747,
+    "captures": [
+      {
+        "run": "flight_hq",
+        "vi": 5601,
+        "state": [
+          "7",
+          "2",
+          "1747",
+          "0",
+          "3",
+          "3dcc2039",
+          "43ad8000",
+          "c57bc000",
+          "1659"
+        ],
+        "origin": "616180",
+        "parity": 1,
+        "hud": 1,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/flight_hq-5601.png",
+        "rgba_sha256": "d3e7f06673a5fba730937042d360c7eae796c89fbb0871d0f1b41b04711adf23",
+        "rgb_sha256": "aa379a2846a8fda2d7d2747aea756a553a60445bbfb2d0d429e25e363cb22e2d"
+      },
+      {
+        "run": "flight_r1",
+        "vi": 5601,
+        "state": [
+          "7",
+          "2",
+          "1747",
+          "0",
+          "3",
+          "3dcc2039",
+          "43ad8000",
+          "c57bc000",
+          "1659"
+        ],
+        "origin": "616180",
+        "parity": 1,
+        "hud": 1,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/flight_r1-5601.png",
+        "rgba_sha256": "8f398d755bb117625f917592ca504db380681dfffc1cf2576d0702c3b8b81f5b",
+        "rgb_sha256": "24a72fcc283583642b1d408f3eaa81a7e4b8e95a89fe0ed352436e992bbde461"
+      },
+      {
+        "run": "flight_stock",
+        "vi": 5605,
+        "state": [
+          "7",
+          "2",
+          "1747",
+          "0",
+          "3",
+          "3dcc2039",
+          "43ad8000",
+          "c57bc000",
+          "1659"
+        ],
+        "origin": "38fa80",
+        "parity": 0,
+        "hud": null,
+        "size": [
+          640,
+          240
+        ],
+        "png": "images/flight_stock-5605.png",
+        "rgba_sha256": "c3adfda92418d304387012112a10ca69c63627b7236439b751db47a8a2cd81c8",
+        "rgb_sha256": "1db26d3a427ba43c1d7c7321165a1f815a7fc3972b34f11ef3cab8606addc283"
+      }
+    ]
+  },
+  {
+    "scene": "Flight with gauges hidden",
+    "game": 1905,
+    "captures": [
+      {
+        "run": "before",
+        "vi": 5920,
+        "state": [
+          "7",
+          "2",
+          "1905",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c621b000",
+          "1659"
+        ],
+        "origin": "6abc80",
+        "parity": 0,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/before-5920.png",
+        "rgba_sha256": "c05b230b050a67c4838acb229f135bb0f2aa4572ef7a64a27aaaa6d34ecceec1",
+        "rgb_sha256": "059f701e72794157cbcdf9aa38658a48404881686c966fa6b98bcd9364763947"
+      },
+      {
+        "run": "after",
+        "vi": 5920,
+        "state": [
+          "7",
+          "2",
+          "1905",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c621b000",
+          "1659"
+        ],
+        "origin": "6abc80",
+        "parity": 0,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/after-5920.png",
+        "rgba_sha256": "b95379d94fe34657dfd42837a9366e4e2032ae39db81690f9d1723f90695c637",
+        "rgb_sha256": "0744764021970859f03e591d719b2af89fc3452c95aca861052016e0d6c9e390"
+      }
+    ]
+  },
+  {
+    "scene": "Gauges visible",
+    "game": 1940,
+    "captures": [
+      {
+        "run": "before",
+        "vi": 5990,
+        "state": [
+          "7",
+          "2",
+          "1940",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c6379000",
+          "1659"
+        ],
+        "origin": "615c80",
+        "parity": 0,
+        "hud": 1,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/before-5990.png",
+        "rgba_sha256": "b7c88f0182a585404e7d0849b5e619b8bd5a3e2e22c1c733b1612d839023b579",
+        "rgb_sha256": "6f230a24152185935bd58c00b882128ce4f4a203bf7c47800e13c90e8eba9369"
+      },
+      {
+        "run": "after",
+        "vi": 5990,
+        "state": [
+          "7",
+          "2",
+          "1940",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c6379000",
+          "1659"
+        ],
+        "origin": "615c80",
+        "parity": 0,
+        "hud": 1,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/after-5990.png",
+        "rgba_sha256": "c4658c430e166e372c683805387333f4a66e626f8ef72110975494dd782b8d62",
+        "rgb_sha256": "88801613454e9c7312c1b54212a9a79434bd791a423edd398d5548f1c7d3088f"
+      }
+    ]
+  },
+  {
+    "scene": "Radio with gauges hidden",
+    "game": 2073,
+    "captures": [
+      {
+        "run": "before",
+        "vi": 6255,
+        "state": [
+          "7",
+          "2",
+          "2073",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c6855800",
+          "1659"
+        ],
+        "origin": "616180",
+        "parity": 1,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/before-6255.png",
+        "rgba_sha256": "507b2bb911fb61a91ffc229b44ade5438f69148c4f29074ce503586f8c5a34c9",
+        "rgb_sha256": "bca3e7a0c27b07c7cb46de4c06fdcff14d108eb88df959c227e873527366617b"
+      },
+      {
+        "run": "after",
+        "vi": 6255,
+        "state": [
+          "7",
+          "2",
+          "2073",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c6855800",
+          "1659"
+        ],
+        "origin": "616180",
+        "parity": 1,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/after-6255.png",
+        "rgba_sha256": "c6ffc0a5e204c973ce6b22a42a2ce19669946ea6763eb32d7384c48a1620d724",
+        "rgb_sha256": "d56575486bf910613b4c73feeed0c62cd7329a641b50cb1e8e92dd6e505ac60c"
+      }
+    ]
+  },
+  {
+    "scene": "Paused",
+    "game": 2117,
+    "captures": [
+      {
+        "run": "before",
+        "vi": 6416,
+        "state": [
+          "7",
+          "100",
+          "2117",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c6931800",
+          "1659"
+        ],
+        "origin": "615c80",
+        "parity": 0,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/before-6416.png",
+        "rgba_sha256": "353f6f52f7f8d8ccd4b200737652a43516a3064dc551157a8f80e2fe14e21579",
+        "rgb_sha256": "0764241bc3b854ea97b1c3300440f95cbd24e42b922134852dce496148e61bb2"
+      },
+      {
+        "run": "after",
+        "vi": 6416,
+        "state": [
+          "7",
+          "100",
+          "2117",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c6931800",
+          "1659"
+        ],
+        "origin": "615c80",
+        "parity": 0,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/after-6416.png",
+        "rgba_sha256": "91b4b4bacd45845735c3b981ebd8aab5a59113cc80ac33025a01bb4bfe3731e6",
+        "rgb_sha256": "3602eaf2f672cd965360bef9e7489c674a7a7b29eb3a26365108290035cb1be8"
+      }
+    ]
+  },
+  {
+    "scene": "Resumed",
+    "game": 2340,
+    "captures": [
+      {
+        "run": "before",
+        "vi": 6950,
+        "state": [
+          "7",
+          "2",
+          "2340",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c6d8c800",
+          "1659"
+        ],
+        "origin": "615c80",
+        "parity": 0,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/before-6950.png",
+        "rgba_sha256": "c8bee0b3430045f7e43067e10eb78010ac2efb8d37084a68884c9d5a1abff7a9",
+        "rgb_sha256": "099eaabd1842c352a9e650e5e0a3b0e44a9e107b5235aef4f5bb5c51b12ad55a"
+      },
+      {
+        "run": "after",
+        "vi": 6950,
+        "state": [
+          "7",
+          "2",
+          "2340",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c6d8c800",
+          "1659"
+        ],
+        "origin": "615c80",
+        "parity": 0,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/after-6950.png",
+        "rgba_sha256": "65a69d6b7691ada3c315049cdaf9ae3555d564845a91344818996931666a7365",
+        "rgb_sha256": "302226ddd8f647c492b9e5aac0642a32f94460bfc8e27d03bfbb200f9590d810"
+      }
+    ]
+  },
+  {
+    "scene": "Gauges visible, second field",
+    "game": 1941,
+    "captures": [
+      {
+        "run": "before",
+        "vi": 5991,
+        "state": [
+          "7",
+          "2",
+          "1941",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c6383000",
+          "1659"
+        ],
+        "origin": "616180",
+        "parity": 1,
+        "hud": 1,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/before-5991.png",
+        "rgba_sha256": "8111f93651177b6acd63b423a1e32f714411add28207e0ebb16cc8b2d82df6a6",
+        "rgb_sha256": "60df5f9be400c5ce06858238fd02a5817ca7781d0c132aca8fa2f68afde70f80"
+      },
+      {
+        "run": "after",
+        "vi": 5991,
+        "state": [
+          "7",
+          "2",
+          "1941",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c6383000",
+          "1659"
+        ],
+        "origin": "616180",
+        "parity": 1,
+        "hud": 1,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/after-5991.png",
+        "rgba_sha256": "d806a3c8aa7199a313537af995e10fb8fe76d8e3980b5bcbc15c5747cce6a98d",
+        "rgb_sha256": "72c4d0ce36106e498207ab06d9352974230e51aadeb004d45cc46e2727355d36"
+      }
+    ]
+  },
+  {
+    "scene": "Paused, second field",
+    "game": 2117,
+    "captures": [
+      {
+        "run": "before",
+        "vi": 6417,
+        "state": [
+          "7",
+          "100",
+          "2117",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c6931800",
+          "1659"
+        ],
+        "origin": "616180",
+        "parity": 1,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/before-6417.png",
+        "rgba_sha256": "d9bf77a7d49be6d318b3cff9c29ae183958f5825281cd30b022769f3782f28a4",
+        "rgb_sha256": "87657c3f87a54e32ced35bf50f868ff58c9580ba5be012fda5f929534b1ffcf2"
+      },
+      {
+        "run": "after",
+        "vi": 6417,
+        "state": [
+          "7",
+          "100",
+          "2117",
+          "0",
+          "3",
+          "43d400c2",
+          "442a0000",
+          "c6931800",
+          "1659"
+        ],
+        "origin": "616180",
+        "parity": 1,
+        "hud": 0,
+        "size": [
+          640,
+          480
+        ],
+        "png": "images/after-6417.png",
+        "rgba_sha256": "e0f7c5d7a00fafdadd7578bbb244cc707efb99d3ffe234e97e8cfe50111633f0",
+        "rgb_sha256": "e26e51d9d3f59285653d7cc330a143d9baff77e5530dc8c5a58eec87a235a019"
+      }
+    ]
+  }
+]

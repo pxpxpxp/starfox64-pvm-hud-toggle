@@ -1,0 +1,816 @@
+diff --git a/Makefile b/Makefile
+index 119d8391..e9eb07e1 100644
+--- a/Makefile
++++ b/Makefile
+@@ -506,7 +506,7 @@ disasm:
+ #### Various Recipes ####
+ 
+ # Final ROM
+-$(ROMC): $(BASEROM_UNCOMPRESSED)
++$(ROMC): $(ROM) $(BASEROM_UNCOMPRESSED)
+ 	$(call print,Compressing ROM...,$<,$@)
+ 	@$(PYTHON) $(COMPTOOL) -c -m $(MIO0) $(ROM) $(ROMC)
+ 
+diff --git a/include/e01_video.h b/include/e01_video.h
+new file mode 100644
+index 00000000..d51a2f90
+--- /dev/null
++++ b/include/e01_video.h
+@@ -0,0 +1,14 @@
++#ifndef E01_VIDEO_H
++#define E01_VIDEO_H
++
++/* Game, text, timing and projection calculations use the original grid.
++ * Only the final on-screen raster and its memory layout use physical pixels. */
++#define SCREEN_WIDTH  320
++#define SCREEN_HEIGHT 240
++#define SCREEN_MARGIN 8
++#define FB_SCALE 2
++#define FRAMEBUFFER_WIDTH  (SCREEN_WIDTH * FB_SCALE)
++#define FRAMEBUFFER_HEIGHT (SCREEN_HEIGHT * FB_SCALE)
++#define FB_MARGIN (SCREEN_MARGIN * FB_SCALE)
++
++#endif
+diff --git a/include/gfx.h b/include/gfx.h
+index ea9ab05b..bccbcdab 100644
+--- a/include/gfx.h
++++ b/include/gfx.h
+@@ -5,8 +5,7 @@
+ #include "sf64math.h"
+ #include "libc/stdbool.h"
+ 
+-#define SCREEN_WIDTH  320
+-#define SCREEN_HEIGHT 240
++#include "e01_video.h"
+ 
+ #define FILL_COLOR(rgba) (((rgba) << 0x10) | (rgba))
+ #define RGBA16_RED(color16) (((color16) >> 0xB) & 0x1F)
+@@ -79,9 +78,14 @@ typedef struct Color_RGBA32 {
+ } Color_RGBA32; // size = 0x4
+ 
+ typedef union {
+-    u16 data[SCREEN_HEIGHT * SCREEN_WIDTH];
+-    u16 array[SCREEN_HEIGHT][SCREEN_WIDTH];
+-} FrameBuffer; // size = 0x25800
++    u16 data[FRAMEBUFFER_HEIGHT * FRAMEBUFFER_WIDTH];
++    u16 array[FRAMEBUFFER_HEIGHT][FRAMEBUFFER_WIDTH];
++} FrameBuffer; // size = 0x96000
++
++#define E01_FLIP 1
++#define E01_MIRROR_S 2
++#define E01_MIRROR_T 4
++void E01_TextureRect(Gfx** dl, f32 x, f32 y, f32 w, f32 h, f32 sx, f32 sy, s32 s, s32 t, s32 flags);
+ 
+ typedef bool (*OverrideLimbDraw)(s32 limbIndex, Gfx** dList,  Vec3f* pos, Vec3f* rot, void* this);
+ typedef void (*PostLimbDraw)(s32, Vec3f*, void*);
+diff --git a/include/macros.h b/include/macros.h
+index ac923cfc..ae8e787d 100644
+--- a/include/macros.h
++++ b/include/macros.h
+@@ -3,9 +3,7 @@
+ 
+ #include "alignment.h"
+ 
+-#define SCREEN_WIDTH  320
+-#define SCREEN_HEIGHT 240
+-#define SCREEN_MARGIN 8
++#include "e01_video.h"
+ 
+ #define TIME_IN_SECONDS(x) (x * 30);
+ 
+diff --git a/src/buffers.c b/src/buffers.c
+index 6cbe0b8a..0d74ddfa 100644
+--- a/src/buffers.c
++++ b/src/buffers.c
+@@ -6,5 +6,5 @@ FrameBuffer gZBuffer; // z buffer
+ u8 gTaskOutputBuffer[0x30000];
+ u8 gAudioHeap[0xB0000];
+ u16 gTextureRenderBuffer[0x3C40];
+-u16 gFillBuffer[3 * SCREEN_WIDTH];
++u16 gFillBuffer[3 * FRAMEBUFFER_WIDTH];
+ FrameBuffer gFrameBuffers[3];
+diff --git a/src/engine/fox_bg.c b/src/engine/fox_bg.c
+index bd6a0f06..190a204e 100644
+--- a/src/engine/fox_bg.c
++++ b/src/engine/fox_bg.c
+@@ -164,7 +164,8 @@ void Background_DrawStarfield(void) {
+             if ((vx >= 0) && (vx < SCREEN_WIDTH) && (vy > 0) && (vy < SCREEN_HEIGHT)) {
+                 gDPPipeSync(gMasterDisp++);
+                 gDPSetFillColor(gMasterDisp++, *color);
+-                gDPFillRectangle(gMasterDisp++, vx, vy, vx, vy);
++                gDPFillRectangle(gMasterDisp++, FB_SCALE * vx, FB_SCALE * vy, FB_SCALE * (vx + 1) - 1,
++                                 FB_SCALE * (vy + 1) - 1);
+             }
+         }
+     }
+@@ -230,10 +231,11 @@ void Background_DrawPartialStarfield(s32 yMin, s32 yMax) {
+ 
+         vx = (cos * bx) + (sin * by) + SCREEN_WIDTH / 2.0f;
+         vy = (-sin * bx) + (cos * by) + SCREEN_HEIGHT / 2.0f;
+-        if ((vx >= 0) && (vx < SCREEN_WIDTH) && (yMin < vy) && (vy < yMax)) {
++        if ((vx >= 0) && (vx < SCREEN_WIDTH) && (yMin < vy) && (vy < yMax) && (vy >= 0) && (vy < SCREEN_HEIGHT)) {
+             gDPPipeSync(gMasterDisp++);
+             gDPSetFillColor(gMasterDisp++, *sp58);
+-            gDPFillRectangle(gMasterDisp++, vx, vy, vx, vy);
++            gDPFillRectangle(gMasterDisp++, FB_SCALE * vx, FB_SCALE * vy, FB_SCALE * (vx + 1) - 1,
++                                 FB_SCALE * (vy + 1) - 1);
+         }
+     }
+     gDPPipeSync(gMasterDisp++);
+diff --git a/src/engine/fox_blur.c b/src/engine/fox_blur.c
+index c78679b9..61754f5d 100644
+--- a/src/engine/fox_blur.c
++++ b/src/engine/fox_blur.c
+@@ -14,9 +14,9 @@ void func_blur_800846F0(FrameBuffer* arg0) {
+     s32 sp4C[5];
+     s32 sp38[5];
+ 
+-    for (i = 0; i < gSysFrameCount % SCREEN_HEIGHT; i++) {
+-        var_v0 = SCREEN_WIDTH * i + arg0->data;
+-        for (j = 0; j < gSysFrameCount % SCREEN_WIDTH; j++, var_v0++) {
++    for (i = 0; i < gSysFrameCount % FRAMEBUFFER_HEIGHT; i++) {
++        var_v0 = FRAMEBUFFER_WIDTH * i + arg0->data;
++        for (j = 0; j < gSysFrameCount % FRAMEBUFFER_WIDTH; j++, var_v0++) {
+             sp60[1] = RGBA16_RED(var_v0[0]);
+             sp4C[1] = RGBA16_GRN(var_v0[0]);
+             sp38[1] = RGBA16_BLU(var_v0[0]);
+@@ -25,13 +25,13 @@ void func_blur_800846F0(FrameBuffer* arg0) {
+             sp4C[2] = RGBA16_GRN(var_v0[1]);
+             sp38[2] = RGBA16_BLU(var_v0[1]);
+ 
+-            sp60[3] = RGBA16_RED(var_v0[SCREEN_WIDTH]);
+-            sp4C[3] = RGBA16_GRN(var_v0[SCREEN_WIDTH]);
+-            sp38[3] = RGBA16_BLU(var_v0[SCREEN_WIDTH]);
++            sp60[3] = RGBA16_RED(var_v0[FRAMEBUFFER_WIDTH]);
++            sp4C[3] = RGBA16_GRN(var_v0[FRAMEBUFFER_WIDTH]);
++            sp38[3] = RGBA16_BLU(var_v0[FRAMEBUFFER_WIDTH]);
+ 
+-            sp60[4] = RGBA16_RED(var_v0[SCREEN_WIDTH + 1]);
+-            sp4C[4] = RGBA16_GRN(var_v0[SCREEN_WIDTH + 1]);
+-            sp38[4] = RGBA16_BLU(var_v0[SCREEN_WIDTH + 1]);
++            sp60[4] = RGBA16_RED(var_v0[FRAMEBUFFER_WIDTH + 1]);
++            sp4C[4] = RGBA16_GRN(var_v0[FRAMEBUFFER_WIDTH + 1]);
++            sp38[4] = RGBA16_BLU(var_v0[FRAMEBUFFER_WIDTH + 1]);
+ 
+             sp60[0] = (sp60[1] + sp60[2] + sp60[3] + sp60[4]) / 4;
+             sp4C[0] = (sp4C[1] + sp4C[2] + sp4C[3] + sp4C[4]) / 4;
+diff --git a/src/engine/fox_game.c b/src/engine/fox_game.c
+index 1f3e1d36..56f5e372 100644
+--- a/src/engine/fox_game.c
++++ b/src/engine/fox_game.c
+@@ -157,45 +157,51 @@ bool Game_ChangeScene(void) {
+ 
+ void Game_InitMasterDL(Gfx** dList) {
+     gSPDisplayList((*dList)++, gRcpInitDL);
+-    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, SCREEN_MARGIN, SCREEN_MARGIN, SCREEN_WIDTH - SCREEN_MARGIN,
+-                  SCREEN_HEIGHT - SCREEN_MARGIN);
++    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, FB_MARGIN, FB_MARGIN, FRAMEBUFFER_WIDTH - FB_MARGIN,
++                  FRAMEBUFFER_HEIGHT - FB_MARGIN);
+     gDPSetDepthImage((*dList)++, &gZBuffer);
+-    gDPSetColorImage((*dList)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, SCREEN_WIDTH, &gZBuffer);
++    gDPSetColorImage((*dList)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, FRAMEBUFFER_WIDTH, &gZBuffer);
+     gDPSetFillColor((*dList)++, FILL_COLOR(GPACK_ZDZ(G_MAXFBZ, 0)));
+-    gDPFillRectangle((*dList)++, SCREEN_MARGIN, SCREEN_MARGIN, SCREEN_WIDTH - SCREEN_MARGIN - 1,
+-                     SCREEN_HEIGHT - SCREEN_MARGIN - 1);
+-    gDPSetColorImage((*dList)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, SCREEN_WIDTH, gFrameBuffer);
++    gDPFillRectangle((*dList)++, FB_MARGIN, FB_MARGIN, FRAMEBUFFER_WIDTH - FB_MARGIN - 1,
++                     FRAMEBUFFER_HEIGHT - FB_MARGIN - 1);
++    gDPPipeSync((*dList)++);
++    gDPSetColorImage((*dList)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, FRAMEBUFFER_WIDTH, gFrameBuffer);
+ 
++    /* Fill cycle includes the last pixel. One-cycle blending excludes it. */
+     if (gBlurAlpha < 255) {
+-        gDPPipeSync((*dList)++);
+         gDPSetCycleType((*dList)++, G_CYC_1CYCLE);
+         gDPSetCombineMode((*dList)++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+         gDPSetRenderMode((*dList)++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
+         gDPSetPrimColor((*dList)++, 0x00, 0x00, RGBA16_RED(gBgColor) * 8, RGBA16_GRN(gBgColor) * 8,
+                         RGBA16_BLU(gBgColor) * 8, gBlurAlpha);
++        gDPFillRectangle((*dList)++, FB_MARGIN, FB_MARGIN, FRAMEBUFFER_WIDTH - FB_MARGIN,
++                         FRAMEBUFFER_HEIGHT - FB_MARGIN);
+     } else {
+         gDPSetFillColor((*dList)++, FILL_COLOR(gBgColor | 1));
++        gDPFillRectangle((*dList)++, FB_MARGIN, FB_MARGIN, FRAMEBUFFER_WIDTH - FB_MARGIN - 1,
++                         FRAMEBUFFER_HEIGHT - FB_MARGIN - 1);
+     }
+-
+-    gDPFillRectangle((*dList)++, SCREEN_MARGIN, SCREEN_MARGIN, SCREEN_WIDTH - SCREEN_MARGIN - 1,
+-                     SCREEN_HEIGHT - SCREEN_MARGIN);
+     gDPPipeSync((*dList)++);
+     gDPSetColorDither((*dList)++, G_CD_MAGICSQ);
+ }
+ 
+ void Game_InitStandbyDL(Gfx** dList) {
++    s32 i;
+     gSPDisplayList((*dList)++, gRcpInitDL);
+-    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT * 3);
++    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, 0, 0, FRAMEBUFFER_WIDTH, FRAMEBUFFER_HEIGHT);
+     gDPSetFillColor((*dList)++, FILL_COLOR(0x0001));
+-    gDPSetColorImage((*dList)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, SCREEN_WIDTH, gFrameBuffers[0].data);
+-    gDPFillRectangle((*dList)++, 0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT * 3 - 1);
+-    gDPPipeSync((*dList)++);
++    /* A 1440-row clear exceeds RDP coordinate encoding. Clear each image. */
++    for (i = 0; i < 3; i++) {
++        gDPSetColorImage((*dList)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, FRAMEBUFFER_WIDTH, gFrameBuffers[i].data);
++        gDPFillRectangle((*dList)++, 0, 0, FRAMEBUFFER_WIDTH - 1, FRAMEBUFFER_HEIGHT - 1);
++        gDPPipeSync((*dList)++);
++    }
+     gDPSetColorDither((*dList)++, G_CD_MAGICSQ);
+ }
+ 
+ void Game_InitFullViewport(void) {
+-    gViewport->vp.vscale[0] = gViewport->vp.vtrans[0] = SCREEN_WIDTH * 2;
+-    gViewport->vp.vscale[1] = gViewport->vp.vtrans[1] = SCREEN_HEIGHT * 2;
++    gViewport->vp.vscale[0] = gViewport->vp.vtrans[0] = FRAMEBUFFER_WIDTH * 2;
++    gViewport->vp.vscale[1] = gViewport->vp.vtrans[1] = FRAMEBUFFER_HEIGHT * 2;
+     gViewport->vp.vscale[2] = gViewport->vp.vtrans[2] = G_MAXZ / 2;
+     gViewport->vp.vscale[3] = gViewport->vp.vtrans[3] = 0;
+ }
+@@ -205,52 +211,52 @@ void Game_InitViewport(Gfx** dList, u8 camCount, u8 camIndex) {
+         case 4:
+             switch (camIndex) {
+                 case 0:
+-                    gViewport->vp.vscale[0] = SCREEN_WIDTH * (gVsViewScale - 1.0f) * 2;
+-                    gViewport->vp.vscale[1] = SCREEN_HEIGHT * (gVsViewScale - 1.0f) * 2;
++                    gViewport->vp.vscale[0] = FRAMEBUFFER_WIDTH * (gVsViewScale - 1.0f) * 2;
++                    gViewport->vp.vscale[1] = FRAMEBUFFER_HEIGHT * (gVsViewScale - 1.0f) * 2;
+                     gViewport->vp.vscale[2] = G_MAXZ / 2;
+                     gViewport->vp.vscale[3] = 0;
+-                    gViewport->vp.vtrans[0] = SCREEN_WIDTH * (2.0f - gVsViewScale) * 2;
+-                    gViewport->vp.vtrans[1] = SCREEN_HEIGHT * (2.0f - gVsViewScale) * 2;
++                    gViewport->vp.vtrans[0] = FRAMEBUFFER_WIDTH * (2.0f - gVsViewScale) * 2;
++                    gViewport->vp.vtrans[1] = FRAMEBUFFER_HEIGHT * (2.0f - gVsViewScale) * 2;
+                     gViewport->vp.vtrans[2] = G_MAXZ / 2;
+                     gViewport->vp.vtrans[3] = 0;
+-                    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, SCREEN_MARGIN, SCREEN_MARGIN, SCREEN_WIDTH / 2,
+-                                  SCREEN_HEIGHT / 2);
++                    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, FB_MARGIN, FB_MARGIN, FRAMEBUFFER_WIDTH / 2,
++                                  FRAMEBUFFER_HEIGHT / 2);
+                     break;
+                 case 1:
+-                    gViewport->vp.vscale[0] = SCREEN_WIDTH * (gVsViewScale - 1.0f) * 2;
+-                    gViewport->vp.vscale[1] = SCREEN_HEIGHT * (gVsViewScale - 1.0f) * 2;
++                    gViewport->vp.vscale[0] = FRAMEBUFFER_WIDTH * (gVsViewScale - 1.0f) * 2;
++                    gViewport->vp.vscale[1] = FRAMEBUFFER_HEIGHT * (gVsViewScale - 1.0f) * 2;
+                     gViewport->vp.vscale[2] = G_MAXZ / 2;
+                     gViewport->vp.vscale[3] = 0;
+-                    gViewport->vp.vtrans[0] = SCREEN_WIDTH * gVsViewScale * 2;
+-                    gViewport->vp.vtrans[1] = SCREEN_HEIGHT * (2.0f - gVsViewScale) * 2;
++                    gViewport->vp.vtrans[0] = FRAMEBUFFER_WIDTH * gVsViewScale * 2;
++                    gViewport->vp.vtrans[1] = FRAMEBUFFER_HEIGHT * (2.0f - gVsViewScale) * 2;
+                     gViewport->vp.vtrans[2] = G_MAXZ / 2;
+                     gViewport->vp.vtrans[3] = 0;
+-                    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, SCREEN_WIDTH / 2, SCREEN_MARGIN,
+-                                  SCREEN_WIDTH - SCREEN_MARGIN, SCREEN_HEIGHT / 2);
++                    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, FRAMEBUFFER_WIDTH / 2, FB_MARGIN,
++                                  FRAMEBUFFER_WIDTH - FB_MARGIN, FRAMEBUFFER_HEIGHT / 2);
+                     break;
+                 case 2:
+-                    gViewport->vp.vscale[0] = SCREEN_WIDTH * (gVsViewScale - 1.0f) * 2;
+-                    gViewport->vp.vscale[1] = SCREEN_HEIGHT * (gVsViewScale - 1.0f) * 2;
++                    gViewport->vp.vscale[0] = FRAMEBUFFER_WIDTH * (gVsViewScale - 1.0f) * 2;
++                    gViewport->vp.vscale[1] = FRAMEBUFFER_HEIGHT * (gVsViewScale - 1.0f) * 2;
+                     gViewport->vp.vscale[2] = G_MAXZ / 2;
+                     gViewport->vp.vscale[3] = 0;
+-                    gViewport->vp.vtrans[0] = SCREEN_WIDTH * (2.0f - gVsViewScale) * 2;
+-                    gViewport->vp.vtrans[1] = SCREEN_HEIGHT * gVsViewScale * 2;
++                    gViewport->vp.vtrans[0] = FRAMEBUFFER_WIDTH * (2.0f - gVsViewScale) * 2;
++                    gViewport->vp.vtrans[1] = FRAMEBUFFER_HEIGHT * gVsViewScale * 2;
+                     gViewport->vp.vtrans[2] = G_MAXZ / 2;
+                     gViewport->vp.vtrans[3] = 0;
+-                    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, SCREEN_MARGIN, SCREEN_HEIGHT / 2, SCREEN_WIDTH / 2,
+-                                  SCREEN_HEIGHT - SCREEN_MARGIN);
++                    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, FB_MARGIN, FRAMEBUFFER_HEIGHT / 2, FRAMEBUFFER_WIDTH / 2,
++                                  FRAMEBUFFER_HEIGHT - FB_MARGIN);
+                     break;
+                 case 3:
+-                    gViewport->vp.vscale[0] = SCREEN_WIDTH * (gVsViewScale - 1.0f) * 2;
+-                    gViewport->vp.vscale[1] = SCREEN_HEIGHT * (gVsViewScale - 1.0f) * 2;
++                    gViewport->vp.vscale[0] = FRAMEBUFFER_WIDTH * (gVsViewScale - 1.0f) * 2;
++                    gViewport->vp.vscale[1] = FRAMEBUFFER_HEIGHT * (gVsViewScale - 1.0f) * 2;
+                     gViewport->vp.vscale[2] = G_MAXZ / 2;
+                     gViewport->vp.vscale[3] = 0;
+-                    gViewport->vp.vtrans[0] = SCREEN_WIDTH * gVsViewScale * 2;
+-                    gViewport->vp.vtrans[1] = SCREEN_HEIGHT * gVsViewScale * 2;
++                    gViewport->vp.vtrans[0] = FRAMEBUFFER_WIDTH * gVsViewScale * 2;
++                    gViewport->vp.vtrans[1] = FRAMEBUFFER_HEIGHT * gVsViewScale * 2;
+                     gViewport->vp.vtrans[2] = G_MAXZ / 2;
+                     gViewport->vp.vtrans[3] = 0;
+-                    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2,
+-                                  SCREEN_WIDTH - SCREEN_MARGIN, SCREEN_HEIGHT - SCREEN_MARGIN);
++                    gDPSetScissor((*dList)++, G_SC_NON_INTERLACE, FRAMEBUFFER_WIDTH / 2, FRAMEBUFFER_HEIGHT / 2,
++                                  FRAMEBUFFER_WIDTH - FB_MARGIN, FRAMEBUFFER_HEIGHT - FB_MARGIN);
+                     break;
+                 default:
+                     Game_InitFullViewport();
+@@ -525,8 +531,8 @@ void Game_Update(void) {
+             Game_Draw(1);
+ 
+             gDPPipeSync(gMasterDisp++);
+-            gDPSetScissor(gMasterDisp++, G_SC_NON_INTERLACE, SCREEN_MARGIN, SCREEN_MARGIN, SCREEN_WIDTH - SCREEN_MARGIN,
+-                          SCREEN_HEIGHT - SCREEN_MARGIN);
++            gDPSetScissor(gMasterDisp++, G_SC_NON_INTERLACE, FB_MARGIN, FB_MARGIN, FRAMEBUFFER_WIDTH - FB_MARGIN,
++                          FRAMEBUFFER_HEIGHT - FB_MARGIN);
+         } else if ((gCamCount == 4) && (gDrawMode != DRAW_NONE)) {
+             Game_InitViewport(&gMasterDisp, gCamCount, 3);
+             Game_Draw(3);
+@@ -538,18 +544,18 @@ void Game_Update(void) {
+             Game_Draw(1);
+ 
+             gDPPipeSync(gMasterDisp++);
+-            gDPSetScissor(gMasterDisp++, G_SC_NON_INTERLACE, SCREEN_MARGIN, SCREEN_MARGIN, SCREEN_WIDTH - SCREEN_MARGIN,
+-                          SCREEN_HEIGHT - SCREEN_MARGIN);
++            gDPSetScissor(gMasterDisp++, G_SC_NON_INTERLACE, FB_MARGIN, FB_MARGIN, FRAMEBUFFER_WIDTH - FB_MARGIN,
++                          FRAMEBUFFER_HEIGHT - FB_MARGIN);
+             gDPSetColorDither(gMasterDisp++, G_CD_NOISE);
+             gDPSetAlphaDither(gMasterDisp++, G_AD_NOISE);
+             gDPSetCycleType(gMasterDisp++, G_CYC_1CYCLE);
+             gDPSetCombineMode(gMasterDisp++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+             gDPSetRenderMode(gMasterDisp++, G_RM_XLU_SURF, G_RM_XLU_SURF2);
+             gDPSetPrimColor(gMasterDisp++, 0x00, 0x00, 0, 0, 0, 0);
+-            gDPFillRectangle(gMasterDisp++, SCREEN_WIDTH / 2 - 2 - 1, SCREEN_MARGIN, SCREEN_WIDTH / 2 + 2,
+-                             SCREEN_HEIGHT - SCREEN_MARGIN);
+-            gDPFillRectangle(gMasterDisp++, SCREEN_MARGIN, SCREEN_HEIGHT / 2 - 2 - 1, SCREEN_WIDTH - SCREEN_MARGIN,
+-                             SCREEN_HEIGHT / 2 + 2);
++            gDPFillRectangle(gMasterDisp++, FB_SCALE * (SCREEN_WIDTH / 2 - 2 - 1), FB_MARGIN,
++                             FB_SCALE * (SCREEN_WIDTH / 2 + 2), FRAMEBUFFER_HEIGHT - FB_MARGIN);
++            gDPFillRectangle(gMasterDisp++, FB_MARGIN, FB_SCALE * (SCREEN_HEIGHT / 2 - 2 - 1),
++                             FRAMEBUFFER_WIDTH - FB_MARGIN, FB_SCALE * (SCREEN_HEIGHT / 2 + 2));
+ 
+             if (gLevelType == LEVELTYPE_PLANET) {
+                 gDPSetPrimColor(gMasterDisp++, 0x00, 0x00, 0, 0, 0, 255);
+@@ -557,10 +563,10 @@ void Game_Update(void) {
+                 gDPSetPrimColor(gMasterDisp++, 0x00, 0x00, 100, 100, 255, 255);
+             }
+ 
+-            gDPFillRectangle(gMasterDisp++, SCREEN_WIDTH / 2 - 1 - 1, SCREEN_MARGIN, SCREEN_WIDTH / 2 + 1,
+-                             SCREEN_HEIGHT - SCREEN_MARGIN);
+-            gDPFillRectangle(gMasterDisp++, SCREEN_MARGIN, SCREEN_HEIGHT / 2 - 1 - 1, SCREEN_WIDTH - SCREEN_MARGIN,
+-                             SCREEN_HEIGHT / 2 + 1);
++            gDPFillRectangle(gMasterDisp++, FB_SCALE * (SCREEN_WIDTH / 2 - 1 - 1), FB_MARGIN,
++                             FB_SCALE * (SCREEN_WIDTH / 2 + 1), FRAMEBUFFER_HEIGHT - FB_MARGIN);
++            gDPFillRectangle(gMasterDisp++, FB_MARGIN, FB_SCALE * (SCREEN_HEIGHT / 2 - 1 - 1),
++                             FRAMEBUFFER_WIDTH - FB_MARGIN, FB_SCALE * (SCREEN_HEIGHT / 2 + 1));
+ 
+             HUD_8008CB8C();
+         }
+diff --git a/src/engine/fox_hud.c b/src/engine/fox_hud.c
+index 5fbc8e4f..4106dc2e 100644
+--- a/src/engine/fox_hud.c
++++ b/src/engine/fox_hud.c
+@@ -222,9 +222,7 @@ void TextureRect_CI8_2(Gfx** gfxP, u8* texture, u16* palette, u32 tWidth, u32 tH
+     gDPLoadTLUT((*gfxP)++, 256, 256, palette);
+     gDPLoadTextureBlock((*gfxP)++, texture, G_IM_FMT_CI, G_IM_SIZ_8b, tWidth, tHeight, 0, G_TX_NOMIRROR, G_TX_NOMIRROR,
+                         G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxP)++, (xPos * 4.0f), (yPos * 4.0f), ((xPos + (xWidth * xScale)) * 4.0f),
+-                        ((yPos + (yWidth * yScale)) * 4.0f), G_TX_RENDERTILE, 0 * 32, 0 * 32,
+-                        (s32) (1 / xScale * (32 * 32)), (s32) (1 / yScale * (32 * 32)));
++    E01_TextureRect(gfxP, xPos, yPos, xWidth, yWidth, xScale, yScale, 0, 0, 0);
+ }
+ 
+ void HUD_MsgWindowBg_Draw(f32 xPos, f32 yPos, f32 xScale, f32 yScale) {
+diff --git a/src/engine/fox_message.c b/src/engine/fox_message.c
+index 16b1a0ee..13e7ee0b 100644
+--- a/src/engine/fox_message.c
++++ b/src/engine/fox_message.c
+@@ -54,8 +54,7 @@ void Message_DisplayChar(Gfx** gfxPtr, u16 msgChar, s32 xpos, s32 ypos) {
+     gDPLoadTextureBlock_4b((*gfxPtr)++, gTextCharTextures[msgChar >> 2], G_IM_FMT_CI, 16, 13, msgChar % 4U,
+                            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD,
+                            G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, xpos << 2, ypos << 2, (xpos + 13) << 2, (ypos + 13) << 2, G_TX_RENDERTILE, 64, 0,
+-                        1024, 1024);
++    E01_TextureRect(gfxPtr, xpos, ypos, 13, 13, 1.0f, 1.0f, 64, 0, 0);
+ }
+ 
+ bool Message_DisplayText(Gfx** gfxPtr, u16* msgPtr, s32 xPos, s32 yPos, s32 len) {
+diff --git a/src/engine/fox_reset.c b/src/engine/fox_reset.c
+index e191109c..122f3def 100644
+--- a/src/engine/fox_reset.c
++++ b/src/engine/fox_reset.c
+@@ -4,18 +4,18 @@ void Graphics_NMIWipe(void) {
+     static s16 sWipeBarLength = 0;
+     s32 i;
+ 
+-    gViewport->vp.vscale[0] = SCREEN_WIDTH * 2;
+-    gViewport->vp.vscale[1] = SCREEN_HEIGHT * 2;
++    gViewport->vp.vscale[0] = FRAMEBUFFER_WIDTH * 2;
++    gViewport->vp.vscale[1] = FRAMEBUFFER_HEIGHT * 2;
+     gViewport->vp.vscale[2] = G_MAXZ / 2;
+     gViewport->vp.vscale[3] = 0;
+-    gViewport->vp.vtrans[0] = SCREEN_WIDTH * 2;
+-    gViewport->vp.vtrans[1] = SCREEN_HEIGHT * 2;
++    gViewport->vp.vtrans[0] = FRAMEBUFFER_WIDTH * 2;
++    gViewport->vp.vtrans[1] = FRAMEBUFFER_HEIGHT * 2;
+     gViewport->vp.vtrans[2] = G_MAXZ / 2;
+     gViewport->vp.vtrans[3] = 0;
+     gSPViewport(gMasterDisp++, gViewport);
+     gDPPipeSync(gMasterDisp++);
+-    gDPSetScissor(gMasterDisp++, G_SC_NON_INTERLACE, SCREEN_MARGIN, SCREEN_MARGIN, SCREEN_WIDTH - SCREEN_MARGIN,
+-                  SCREEN_HEIGHT - SCREEN_MARGIN);
++    gDPSetScissor(gMasterDisp++, G_SC_NON_INTERLACE, FB_MARGIN, FB_MARGIN, FRAMEBUFFER_WIDTH - FB_MARGIN,
++                  FRAMEBUFFER_HEIGHT - FB_MARGIN);
+ 
+     Graphics_FillRectangle(&gMasterDisp, SCREEN_MARGIN, SCREEN_MARGIN,
+                            MIN(SCREEN_WIDTH - 2 * SCREEN_MARGIN, sWipeBarLength) + SCREEN_MARGIN,
+diff --git a/src/engine/fox_std_lib.c b/src/engine/fox_std_lib.c
+index 811386b1..d3a86365 100644
+--- a/src/engine/fox_std_lib.c
++++ b/src/engine/fox_std_lib.c
+@@ -544,14 +544,63 @@ s32 Math_PursueVec3f(Vec3f* pos, Vec3f* target, Vec3f* rot, f32 stepSize, f32 sc
+     return (VEC3F_MAG(&diff)) < dist;
+ }
+ 
++/* Destinations are logical pixels. S and T are source offsets in s10.5.
++ * Convert to u10.2 only after scaling. Keep texture loads at asset size. */
++void E01_TextureRect(Gfx** dl, f32 x, f32 y, f32 w, f32 h, f32 sx, f32 sy, s32 s, s32 t, s32 flags) {
++    s32 x0, y0, x1, y1, ds, dt, dx, dy;
++    s32 flip = flags & E01_FLIP;
++    f32 right, bottom, stepS, stepT;
++
++    if (!(sx > 0.0f && sy > 0.0f && w > 0.0f && h > 0.0f)) {
++        return;
++    }
++    right = x + (flip ? h : w) * sx;
++    bottom = y + (flip ? w : h) * sy;
++    if (right <= 0 || bottom <= 0 || x >= SCREEN_WIDTH || y >= SCREEN_HEIGHT) {
++        return;
++    }
++    x0 = (s32) (x * (4 * FB_SCALE));
++    y0 = (s32) (y * (4 * FB_SCALE));
++    x1 = (s32) (MIN(right, SCREEN_WIDTH) * (4 * FB_SCALE));
++    y1 = (s32) (MIN(bottom, SCREEN_HEIGHT) * (4 * FB_SCALE));
++    if (x1 <= MAX(x0, 0) || y1 <= MAX(y0, 0)) {
++        return;
++    }
++    /* Derivatives are s5.10 per physical pixel. Flip exchanges the axes. */
++    stepS = (1024.0f / FB_SCALE) / (flip ? sy : sx);
++    stepT = (1024.0f / FB_SCALE) / (flip ? sx : sy);
++    ds = (s32) MIN(32767.0f, stepS);
++    dt = (s32) MIN(32767.0f, stepT);
++    /* Start a mirrored span one physical sample inside its far edge. */
++    if (flags & E01_MIRROR_S) {
++        s += (s32) (w * 32.0f) - ((ds + 31) >> 5);
++        ds = -ds;
++    }
++    if (flags & E01_MIRROR_T) {
++        t += (s32) (h * 32.0f) - ((dt + 31) >> 5);
++        dt = -dt;
++    }
++    /* Avoid wrapping negative XY through the 12-bit fields. 2+10-5 = 7.
++     * The active RDP scissor still handles overscan and split screens. */
++    dx = MAX(-x0, 0);
++    dy = MAX(-y0, 0);
++    s += ((flip ? dy : dx) * ds) >> 7;
++    t += ((flip ? dx : dy) * dt) >> 7;
++    x0 += dx;
++    y0 += dy;
++    if (flip) {
++        gSPTextureRectangleFlip((*dl)++, x0, y0, x1, y1, G_TX_RENDERTILE, s, t, ds, dt);
++    } else {
++        gSPTextureRectangle((*dl)++, x0, y0, x1, y1, G_TX_RENDERTILE, s, t, ds, dt);
++    }
++}
++
+ void Lib_TextureRect_CI4(Gfx** gfxPtr, u8* texture, u16* palette, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale,
+                          f32 yScale) {
+     gDPLoadTLUT_pal16((*gfxPtr)++, 0, palette);
+     gDPLoadTextureBlock_4b((*gfxPtr)++, texture, G_IM_FMT_CI, width, height, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, 0, 0, (s32) (1.0f / xScale * 1024.0f),
+-                        (s32) (1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, 0);
+ }
+ 
+ void Lib_TextureRect_CI4_Flip(Gfx** gfxPtr, u8* texture, u16* palette, u32 width, u32 height, f32 xPos, f32 yPos,
+@@ -559,9 +608,7 @@ void Lib_TextureRect_CI4_Flip(Gfx** gfxPtr, u8* texture, u16* palette, u32 width
+     gDPLoadTLUT_pal16((*gfxPtr)++, 0, palette);
+     gDPLoadTextureBlock_4b((*gfxPtr)++, texture, G_IM_FMT_CI, width, height, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                            G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangleFlip((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f),
+-                            (s32) ((xPos + width * xScale) * 4.0f), (s32) ((yPos + height * yScale) * 4.0f),
+-                            G_TX_RENDERTILE, 0, 0, (s32) (1.0f / xScale * 1024.0f), (s32) (1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, E01_FLIP);
+ }
+ 
+ void Lib_TextureRect_CI4_MirX(Gfx** gfxPtr, u8* texture, u16* palette, u32 width, u32 height, f32 xPos, f32 yPos,
+@@ -569,9 +616,7 @@ void Lib_TextureRect_CI4_MirX(Gfx** gfxPtr, u8* texture, u16* palette, u32 width
+     gDPLoadTLUT_pal16((*gfxPtr)++, 0, palette);
+     gDPLoadTextureBlock_4b((*gfxPtr)++, texture, G_IM_FMT_CI, width, height, 0, G_TX_MIRROR | G_TX_WRAP,
+                            G_TX_MIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, (width - 1) * 32, 0,
+-                        (u16) (s32) (-1.0f / xScale * 1024.0f), (s32) (1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, E01_MIRROR_S);
+ }
+ 
+ void Lib_TextureRect_CI4_MirY(Gfx** gfxPtr, u8* texture, u16* palette, u32 width, u32 height, f32 xPos, f32 yPos,
+@@ -579,9 +624,7 @@ void Lib_TextureRect_CI4_MirY(Gfx** gfxPtr, u8* texture, u16* palette, u32 width
+     gDPLoadTLUT_pal16((*gfxPtr)++, 0, palette);
+     gDPLoadTextureBlock_4b((*gfxPtr)++, texture, G_IM_FMT_CI, width, height, 0, G_TX_MIRROR | G_TX_WRAP,
+                            G_TX_MIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, 0, (height - 1) * 32,
+-                        (s32) (1.0f / xScale * 1024.0f), (u16) (s32) (-1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, E01_MIRROR_T);
+ }
+ 
+ void Lib_TextureRect_CI8(Gfx** gfxPtr, u8* texture, u16* palette, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale,
+@@ -589,118 +632,90 @@ void Lib_TextureRect_CI8(Gfx** gfxPtr, u8* texture, u16* palette, u32 width, u32
+     gDPLoadTLUT_pal256((*gfxPtr)++, palette);
+     gDPLoadTextureBlock((*gfxPtr)++, texture, G_IM_FMT_CI, G_IM_SIZ_8b, width, height, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, 0, 0, (s32) (1.0f / xScale * 1024.0f),
+-                        (s32) (1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, 0);
+ }
+ 
+ void Lib_TextureRect_RGBA16(Gfx** gfxPtr, u16* texture, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale,
+                             f32 yScale) {
+     gDPLoadTextureBlock((*gfxPtr)++, texture, G_IM_FMT_RGBA, G_IM_SIZ_16b, width, height, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, 0, 0, (s32) (1.0f / xScale * 1024.0f),
+-                        (s32) (1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, 0);
+ }
+ 
+ void Lib_TextureRect_RGBA16_MirX(Gfx** gfxPtr, u16* texture, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale,
+                                  f32 yScale) {
+     gDPLoadTextureBlock((*gfxPtr)++, texture, G_IM_FMT_RGBA, G_IM_SIZ_16b, width, height, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, (width - 1) * 32, 0,
+-                        (u16) (s32) (-1.0f / xScale * 1024.0f), (s32) (1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, E01_MIRROR_S);
+ }
+ 
+ void Lib_TextureRect_IA8(Gfx** gfxPtr, u8* texture, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale, f32 yScale) {
+     gDPLoadTextureBlock((*gfxPtr)++, texture, G_IM_FMT_IA, G_IM_SIZ_8b, width, height, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, 0, 0, (s32) (1.0f / xScale * 1024.0f),
+-                        (s32) (1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, 0);
+ }
+ 
+ void Lib_TextureRect_IA8_FlipMirX(Gfx** gfxPtr, u8* texture, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale,
+                                   f32 yScale) {
+     gDPLoadTextureBlock((*gfxPtr)++, texture, G_IM_FMT_IA, G_IM_SIZ_8b, width, height, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangleFlip((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f),
+-                            (s32) ((xPos + height * xScale) * 4.0f), (s32) ((yPos + width * yScale) * 4.0f),
+-                            G_TX_RENDERTILE, (width - 1) * 32, 0, (u16) (s32) (-1.0f / yScale * 1024.0f),
+-                            (s32) (1.0f / xScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, E01_FLIP | E01_MIRROR_S);
+ }
+ 
+ void Lib_TextureRect_IA8_FlipMirY(Gfx** gfxPtr, u8* texture, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale,
+                                   f32 yScale) {
+     gDPLoadTextureBlock((*gfxPtr)++, texture, G_IM_FMT_IA, G_IM_SIZ_8b, width, height, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangleFlip((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f),
+-                            (s32) ((xPos + height * xScale) * 4.0f), (s32) ((yPos + width * yScale) * 4.0f),
+-                            G_TX_RENDERTILE, 0, (height - 1) * 32, (s32) (1.0f / yScale * 1024.0f),
+-                            (u16) (s32) (-1.0f / xScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, E01_FLIP | E01_MIRROR_T);
+ }
+ 
+ void Lib_TextureRect_IA8_MirX(Gfx** gfxPtr, u8* texture, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale,
+                               f32 yScale) {
+     gDPLoadTextureBlock((*gfxPtr)++, texture, G_IM_FMT_IA, G_IM_SIZ_8b, width, height, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, (width - 1) * 32, 0,
+-                        (u16) (s32) (-1.0f / xScale * 1024.0f), (s32) (1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, E01_MIRROR_S);
+ }
+ 
+ void Lib_TextureRect_IA8_MirY(Gfx** gfxPtr, u8* texture, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale,
+                               f32 yScale) {
+     gDPLoadTextureBlock((*gfxPtr)++, texture, G_IM_FMT_IA, G_IM_SIZ_8b, width, height, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, 0, (height - 1) * 32,
+-                        (s32) (1.0f / xScale * 1024.0f), (u16) (s32) (-1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, E01_MIRROR_T);
+ }
+ 
+ void Lib_TextureRect_IA16(Gfx** gfxPtr, u16* texture, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale,
+                           f32 yScale) {
+     gDPLoadTextureBlock((*gfxPtr)++, texture, G_IM_FMT_IA, G_IM_SIZ_16b, width, height, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, 0, 0, (s32) (1.0f / xScale * 1024.0f),
+-                        (s32) (1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, 0);
+ }
+ 
+ void Lib_TextureRect_IA16_MirX(Gfx** gfxPtr, u16* texture, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale,
+                                f32 yScale) {
+     gDPLoadTextureBlock((*gfxPtr)++, texture, G_IM_FMT_IA, G_IM_SIZ_16b, width, height, 0, G_TX_MIRROR | G_TX_WRAP,
+                         G_TX_MIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, (width - 1) * 32, 0,
+-                        (u16) (s32) (-1.0f / xScale * 1024.0f), (s32) (1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, E01_MIRROR_S);
+ }
+ 
+ void Lib_TextureRect_IA16_MirY(Gfx** gfxPtr, u16* texture, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale,
+                                f32 yScale) {
+     gDPLoadTextureBlock((*gfxPtr)++, texture, G_IM_FMT_IA, G_IM_SIZ_16b, width, height, 0, G_TX_MIRROR | G_TX_WRAP,
+                         G_TX_MIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, 0, (height - 1) * 32,
+-                        (s32) (1.0f / xScale * 1024.0f), (u16) (s32) (-1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, E01_MIRROR_T);
+ }
+ 
+ void Lib_TextureRect_IA16_MirXY(Gfx** gfxPtr, u16* texture, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale,
+                                 f32 yScale) {
+     gDPLoadTextureBlock((*gfxPtr)++, texture, G_IM_FMT_IA, G_IM_SIZ_16b, width, height, 0, G_TX_MIRROR | G_TX_WRAP,
+                         G_TX_MIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, (width - 1) * 32, (height - 1) * 32,
+-                        (u16) (s32) (-1.0f / xScale * 1024.0f), (u16) (s32) (-1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, E01_MIRROR_S | E01_MIRROR_T);
+ }
+ 
+ void Lib_TextureRect_RGBA32(Gfx** gfxPtr, u32* texture, u32 width, u32 height, f32 xPos, f32 yPos, f32 xScale,
+                             f32 yScale) {
+     gDPLoadTextureBlock((*gfxPtr)++, texture, G_IM_FMT_RGBA, G_IM_SIZ_32b, width, height, 0, G_TX_NOMIRROR | G_TX_WRAP,
+                         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+-    gSPTextureRectangle((*gfxPtr)++, (s32) (xPos * 4.0f), (s32) (yPos * 4.0f), (s32) ((xPos + width * xScale) * 4.0f),
+-                        (s32) ((yPos + height * yScale) * 4.0f), G_TX_RENDERTILE, 0, 0, (s32) (1.0f / xScale * 1024.0f),
+-                        (s32) (1.0f / yScale * 1024.0f));
++    E01_TextureRect(gfxPtr, xPos, yPos, width, height, xScale, yScale, 0, 0, 0);
+ }
+ 
+ void Graphics_FillRectangle(Gfx** gfxPtr, s32 ulx, s32 uly, s32 lrx, s32 lry, u8 r, u8 g, u8 b, u8 a) {
+@@ -712,7 +727,14 @@ void Graphics_FillRectangle(Gfx** gfxPtr, s32 ulx, s32 uly, s32 lrx, s32 lry, u8
+         gDPSetCycleType((*gfxPtr)++, G_CYC_1CYCLE);
+         gDPSetCombineMode((*gfxPtr)++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+         gDPSetRenderMode((*gfxPtr)++, G_RM_CLD_SURF, G_RM_CLD_SURF2);
+-        gDPFillRectangle((*gfxPtr)++, ulx, uly, lrx, lry);
++        /* 1-cycle edges are exclusive. Clip before packing unsigned coordinates. */
++        ulx = CLAMP(ulx, 0, SCREEN_WIDTH);
++        uly = CLAMP(uly, 0, SCREEN_HEIGHT);
++        lrx = CLAMP(lrx, 0, SCREEN_WIDTH);
++        lry = CLAMP(lry, 0, SCREEN_HEIGHT);
++        if ((ulx < lrx) && (uly < lry)) {
++            gDPFillRectangle((*gfxPtr)++, ulx * FB_SCALE, uly * FB_SCALE, lrx * FB_SCALE, lry * FB_SCALE);
++        }
+     }
+ }
+ 
+diff --git a/src/sys/sys_fault.c b/src/sys/sys_fault.c
+index 35477807..0b6e3353 100644
+--- a/src/sys/sys_fault.c
++++ b/src/sys/sys_fault.c
+@@ -55,6 +55,15 @@ void Fault_FillRectangle(s32 xPos, s32 yPos, s32 width, s32 height) {
+     s32 i;
+     s32 j;
+ 
++    xPos *= FB_SCALE;
++    yPos *= FB_SCALE;
++    width *= FB_SCALE;
++    height *= FB_SCALE;
++    if (xPos < 0 || yPos < 0 || xPos >= gFaultMgr.width || yPos >= gFaultMgr.height) {
++        return;
++    }
++    width = MIN(width, gFaultMgr.width - xPos);
++    height = MIN(height, gFaultMgr.height - yPos);
+     pixel = gFaultMgr.width * yPos + gFaultMgr.fb->data + xPos;
+     for (i = 0; i < height; i++) {
+         for (j = 0; j < width; j++, pixel++) {
+@@ -70,6 +79,11 @@ void Fault_DisplayChar(s32 xPos, s32 yPos, s32 index) {
+     s32 i;
+     s32 j;
+ 
++    xPos *= FB_SCALE;
++    yPos *= FB_SCALE;
++    if (xPos < 0 || yPos < 0 || xPos + 12 > gFaultMgr.width || yPos + 14 > gFaultMgr.height) {
++        return;
++    }
+     charPixelFlags = &sFaultCharPixelFlags[(index / 5) * 7];
+     pixel = gFaultMgr.width * yPos + gFaultMgr.fb->data + xPos;
+ 
+@@ -83,10 +97,11 @@ void Fault_DisplayChar(s32 xPos, s32 yPos, s32 index) {
+             } else {
+                 *pixel = 0x0001;
+             }
+-            pixel++;
++            pixel[1] = pixel[gFaultMgr.width] = pixel[gFaultMgr.width + 1] = pixel[0];
++            pixel += 2;
+             bufferPixelFlag >>= 1;
+         }
+-        pixel += gFaultMgr.width - 6;
++        pixel += 2 * gFaultMgr.width - 12;
+     }
+ }
+ 
+@@ -329,8 +344,8 @@ void Fault_SetFrameBuffer(FrameBuffer* buffer, u16 width, u16 height) {
+ 
+ void Fault_Init(void) {
+     gFaultMgr.fb = (FrameBuffer*) (PHYS_TO_K0(osMemSize) - sizeof(FrameBuffer));
+-    gFaultMgr.width = SCREEN_WIDTH;
+-    gFaultMgr.height = SCREEN_HEIGHT;
++    gFaultMgr.width = FRAMEBUFFER_WIDTH;
++    gFaultMgr.height = FRAMEBUFFER_HEIGHT;
+     osCreateMesgQueue(&gFaultMgr.mesgQueue, &gFaultMgr.msg, 1);
+     osCreateThread(&gFaultMgr.thread, THREAD_ID_FAULT, Fault_ThreadEntry, 0, gFaultMgr.stack + sizeof(gFaultMgr.stack),
+                    127);
+diff --git a/src/sys/sys_lib.c b/src/sys/sys_lib.c
+index 9f0211a2..1dca5d69 100644
+--- a/src/sys/sys_lib.c
++++ b/src/sys/sys_lib.c
+@@ -127,11 +127,11 @@ void Lib_FillScreen(u8 setFill) {
+             if (gFillScreenColor == 1) {
+                 osViBlack(true);
+             } else {
+-                for (i = 0; i < 3 * SCREEN_WIDTH; i++) {
++                for (i = 0; i < 3 * FRAMEBUFFER_WIDTH; i++) {
+                     gFillBuffer[i] = gFillScreenColor;
+                 }
+                 osWritebackDCacheAll();
+-                osViSwapBuffer(&gFillBuffer[SCREEN_WIDTH]);
++                osViSwapBuffer(&gFillBuffer[FRAMEBUFFER_WIDTH]);
+                 osViRepeatLine(true);
+             }
+             gFillScreen = true;
+diff --git a/src/sys/sys_main.c b/src/sys/sys_main.c
+index 2b761039..aa5c699f 100644
+--- a/src/sys/sys_main.c
++++ b/src/sys/sys_main.c
+@@ -1,8 +1,11 @@
++#include "PR/rcp.h"
++#include "PR/viint.h"
+ #include "sys.h"
+ #include "sf64audio_external.h"
+ #include "mods.h"
+ 
+ s32 sGammaMode = 1;
++static OSViMode sNativeViMode;
+ 
+ SPTask* gCurrentTask;
+ SPTask* sAudioTasks[1];
+@@ -82,6 +85,11 @@ u8 gSerialThreadStack[0x1000];   // 800E0FB0
+ 
+ void Main_Initialize(void) {
+     u8 i;
++    /* E01 requires NTSC and Expansion Pak before larger buffers are touched. */
++    if (osMemSize < 0x800000 || osTvType != OS_TV_NTSC) {
++        osViBlack(true);
++        for (;;) {}
++    }
+ 
+     gVIsPerFrame = 0;
+     gSysFrameCount = 0;
+@@ -194,7 +202,21 @@ void Main_SetVIMode(void) {
+             break;
+         default:
+         case OS_TV_NTSC:
+-            osViSetMode(&osViModeNtscLan1);
++            sNativeViMode = osViModeNtscLan1;
++            sNativeViMode.type = OS_VI_NTSC_HAF1;
++            sNativeViMode.comRegs.ctrl = VI_CTRL_TYPE_16 | VI_CTRL_GAMMA_DITHER_ON | VI_CTRL_GAMMA_ON |
++                                         VI_CTRL_DIVOT_ON | VI_CTRL_SERRATE_ON | VI_CTRL_PIXEL_ADV_3;
++            sNativeViMode.comRegs.width = FRAMEBUFFER_WIDTH;
++            sNativeViMode.comRegs.xScale = SCALE(1.0f, 0.0f);
++            sNativeViMode.comRegs.vSync = VSYNC(524);
++            /* HAF1. Each field advances two source rows per output line.
++             * SCALE encodes the reciprocal, with half a row of filter phase. */
++            sNativeViMode.fldRegs[0].origin = FRAMEBUFFER_WIDTH * sizeof(u16);
++            sNativeViMode.fldRegs[1].origin = 2 * FRAMEBUFFER_WIDTH * sizeof(u16);
++            sNativeViMode.fldRegs[0].yScale = sNativeViMode.fldRegs[1].yScale = SCALE(0.5f, 0.5f);
++            sNativeViMode.fldRegs[0].vStart = START(35, 509);
++            sNativeViMode.fldRegs[1].vStart = START(37, 511);
++            osViSetMode(&sNativeViMode);
+             break;
+     }
+ 
+@@ -288,7 +310,7 @@ void Graphics_ThreadEntry(void* arg0) {
+             osViSwapBuffer(&gFrameBuffers[(gSysFrameCount - 1) % 3]);
+         }
+ 
+-        Fault_SetFrameBuffer(&gFrameBuffers[(gSysFrameCount - 1) % 3], SCREEN_WIDTH, 16);
++        Fault_SetFrameBuffer(&gFrameBuffers[(gSysFrameCount - 1) % 3], FRAMEBUFFER_WIDTH, FRAMEBUFFER_HEIGHT);
+ 
+         visPerFrame = MIN(gVIsPerFrame, 4);
+         validVIsPerFrame = MAX(visPerFrame, gGfxVImesgQueue.validCount + 1);
+diff --git a/yamls/us/rev1/main.yaml b/yamls/us/rev1/main.yaml
+index bca97f06..2476ce4b 100644
+--- a/yamls/us/rev1/main.yaml
++++ b/yamls/us/rev1/main.yaml
+@@ -411,7 +411,7 @@
+   - name: buffers
+     exclusive_ram_id: buffer
+     type: code
+-    vram: 0x80281000
+-    bss_size: 0x17F000
++    vram: 0x80400000
++    bss_size: 0x341780
+     subsegments:
+-    - { type: .bss, vram: 0x80281000, name: buffers }
++    - { type: .bss, vram: 0x80400000, name: buffers }
